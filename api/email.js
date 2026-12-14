@@ -120,6 +120,90 @@ function layout({ preheader, title, intro, order, extraRows = '', cta }) {
 </td></tr></table></body></html>`;
 }
 
+
+// ---------- Correo del CLIENTE: estilo editorial (hero + imagen grande + tagline) ----------
+const FONT_HEAD = "Impact,'Arial Black','Helvetica Neue',Arial,sans-serif";
+function heroImg(url, w = 504) {
+    if (!url || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return '';
+    return `https://wsrv.nl/?url=${encodeURIComponent(url.replace(/^https?:\/\//i, ''))}&w=${w * 2}&h=${Math.round(w * 2 * 1.25)}&fit=cover&output=jpg&q=82`;
+}
+function customerLayout(order) {
+    const c = order.customer || {};
+    const first = esc((c.name || '').split(' ')[0] || 'CLIENTE');
+    const items = order.items || [];
+    const hero = heroImg(items[0]?.images?.[0]);
+    const rest = (hero ? items.slice(1) : items).slice(0, 6);
+    const cell = (i) => {
+        const img = heroImg(i.images?.[0], 156);
+        return `<td width="33%" valign="top" style="padding:0 4px 12px;">
+            ${img ? `<img src="${img}" width="156" alt="${esc(i.title)}" style="display:block;width:100%;height:auto;border:0;background:#111;">` : ''}
+            <div style="color:#fff;font-size:12px;font-weight:bold;margin-top:6px;line-height:1.3;">${esc(i.title)}</div>
+            <div style="color:#888;font-size:11px;">${i.selectedSize ? `Talla ${esc(i.selectedSize)} · ` : ''}NIO ${itemPrice(i)}</div></td>`;
+    };
+    const rows = [];
+    for (let k = 0; k < rest.length; k += 3) rows.push(`<tr>${rest.slice(k, k + 3).map(cell).join('')}${'<td width="33%"></td>'.repeat(Math.max(0, k + 3 - rest.length))}</tr>`);
+    const line = (label, value, color = '#aaa') =>
+        `<tr><td style="padding:3px 0;color:#888;font-size:13px;">${label}</td><td align="right" style="padding:3px 0;color:${color};font-size:13px;">${value}</td></tr>`;
+
+    return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#050505;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Tu orden ${esc(order.orderNumber)} está pendiente de validar el pago.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#050505;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#000000;font-family:Arial,Helvetica,sans-serif;">
+  <tr><td align="center" style="padding:36px 24px 8px;">
+    <img src="${LOGO}" width="132" height="132" alt="KURA STUDIO" style="display:block;border:0;width:132px;height:auto;background:#000000;">
+  </td></tr>
+
+  <tr><td align="center" style="padding:26px 24px 0;">
+    <div style="font-family:${FONT_HEAD};font-size:54px;line-height:0.95;color:#ffffff;letter-spacing:1px;">GRACIAS,</div>
+    <div style="font-family:${FONT_HEAD};font-size:54px;line-height:0.95;color:#ffffff;letter-spacing:1px;">${first}</div>
+    <div style="margin:14px 0 0;"><span style="display:inline-block;background:${RED};color:#000;font-family:${FONT_HEAD};font-size:20px;letter-spacing:3px;padding:6px 14px;">ORDEN ${esc(order.orderNumber)}</span></div>
+  </td></tr>
+
+  <tr><td align="center" style="padding:22px 28px 0;">
+    <div style="font-family:${FONT_HEAD};font-size:22px;letter-spacing:2px;color:#ffffff;">PAGO PENDIENTE DE VALIDAR</div>
+    <div style="font-family:${FONT_HEAD};font-size:34px;letter-spacing:2px;color:${RED};margin-top:4px;">NIO ${order.total ?? 0}</div>
+    <p style="margin:14px 0 0;color:#cfcfcf;font-size:14px;line-height:1.7;">Registramos tu orden. Si ya subiste tu comprobante, lo estamos validando y te contactaremos por WhatsApp para coordinar la entrega. Si aún no lo envías, hazlo cuanto antes para apartar tus prendas.</p>
+  </td></tr>
+
+  <tr><td align="center" style="padding:22px 28px 0;">
+    <a href="${WA}" style="display:inline-block;background:${RED};color:#000000;text-decoration:none;font-weight:bold;letter-spacing:2px;font-size:13px;padding:14px 26px;">ENVIAR COMPROBANTE POR WHATSAPP</a>
+  </td></tr>
+
+  <tr><td align="center" style="padding:34px 28px 0;">
+    <div style="font-family:${FONT_HEAD};font-size:34px;line-height:1.05;letter-spacing:2px;color:#ffffff;">TU ARSENAL</div>
+    <div style="font-family:${FONT_HEAD};font-size:16px;letter-spacing:3px;color:${RED};margin-top:6px;">YA CASI ES TUYO.</div>
+  </td></tr>
+
+  ${hero ? `<tr><td style="padding:18px 28px 0;"><img src="${hero}" width="504" alt="${esc(items[0].title)}" style="display:block;width:100%;height:auto;border:0;background:#111;">
+    <div style="color:#fff;font-size:14px;font-weight:bold;margin-top:8px;">${esc(items[0].title)}</div>
+    <div style="color:#888;font-size:12px;">${items[0].selectedSize ? `Talla ${esc(items[0].selectedSize)} · ` : ''}NIO ${itemPrice(items[0])}</div></td></tr>` : ''}
+
+  ${rest.length ? `<tr><td style="padding:20px 24px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows.join('')}</table></td></tr>` : ''}
+
+  <tr><td style="padding:6px 28px 0;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #222;padding-top:10px;">
+      ${line('Subtotal', `NIO ${order.subtotal ?? 0}`)}
+      ${order.discountAmount > 0 ? line(`Descuento (${esc(order.discountCode)})`, `- NIO ${order.discountAmount}`, '#4ade80') : ''}
+      ${line('Envío (' + esc(order.shippingZone || '') + ')', `NIO ${order.shippingCost ?? 0}`)}
+      <tr><td style="padding:10px 0 0;color:#fff;font-size:15px;font-weight:bold;">TOTAL</td>
+          <td align="right" style="padding:10px 0 0;color:${RED};font-size:18px;font-weight:bold;">NIO ${order.total ?? 0}</td></tr>
+    </table>
+  </td></tr>
+
+  <tr><td align="center" style="padding:44px 28px 0;">
+    <div style="font-family:${FONT_HEAD};font-size:40px;line-height:1.0;letter-spacing:3px;color:#ffffff;">REAL DROP<br>FOR REAL FANS</div>
+    <div style="font-family:${FONT_HEAD};font-size:15px;letter-spacing:4px;color:${RED};margin-top:10px;">リアルドロップ</div>
+  </td></tr>
+
+  <tr><td align="center" style="padding:40px 28px 36px;color:#777;font-size:12px;line-height:1.7;">
+    KURA STUDIO es para quienes visten con intención.<br>
+    <a href="${SITE}" style="color:#aaa;">kura-studionic.vercel.app</a> · <a href="${WA}" style="color:#aaa;">WhatsApp</a><br>
+    <span style="color:#555;">KURA STUDIO · Nicaragua</span>
+  </td></tr>
+</table>
+</td></tr></table></body></html>`;
+}
+
 function buildEmails(event, order) {
     const c = order.customer || {};
     const a = order.attribution?.last || order.attribution?.first || {};
@@ -149,13 +233,7 @@ function buildEmails(event, order) {
             emails.push({
                 audience: 'customer', to: c.email,
                 subject: `Recibimos tu orden ${order.orderNumber} — KURA STUDIO`,
-                html: layout({
-                    preheader: 'Tu orden fue registrada y está pendiente de validar el pago.',
-                    title: `GRACIAS, ${esc((c.name || '').split(' ')[0])}`,
-                    intro: 'Registramos tu orden. Está pendiente de validar tu pago: sube tu comprobante de transferencia o coordina con nosotros por WhatsApp.',
-                    order,
-                    cta: { href: WA, label: 'ESCRIBIR POR WHATSAPP' },
-                }),
+                html: customerLayout(order),
             });
         }
     }

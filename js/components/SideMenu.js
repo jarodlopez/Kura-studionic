@@ -20,7 +20,7 @@ window.SideMenu = ({ isMenuOpen, setIsMenuOpen, categories, activeCategory, setA
             >
                 <div className="p-5 border-b border-zinc-800 flex justify-between items-center bg-black shrink-0">
                     <h2 className="font-bebas text-3xl tracking-widest flex items-center gap-3">
-                        <span className="w-2.5 h-2.5 bg-kuraRed inline-block rounded-full"></span>
+                        <img src="/logo-kura.png" alt="KURA STUDIO" width="40" height="36" className="h-9 w-auto select-none" draggable={false} />
                         MENÚ
                     </h2>
                     <button onClick={() => setIsMenuOpen(false)} className="text-zinc-500 hover:text-kuraRed text-xl leading-none p-1" aria-label="Cerrar menú">✕</button>

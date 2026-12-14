@@ -211,6 +211,7 @@ function CheckoutApp() {
                 `}</style>
                 <div className="w-full max-w-md border border-zinc-800 bg-black rounded-2xl overflow-hidden">
                     <div className="p-8 space-y-6 text-center">
+                        <img src="/logo-kura.png" alt="KURA STUDIO" width="64" height="58" className="h-14 w-auto mx-auto select-none" draggable={false} />
                         <div className="mx-auto flex items-center justify-center rounded-full"
                             style={{ width: 112, height: 112, background: '#ffffff', border: '6px solid #22c55e', animation: 'kuraCheckPulse 1.8s ease-out infinite' }}>
                             <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">

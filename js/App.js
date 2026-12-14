@@ -235,7 +235,9 @@ function KuraStudio() {
                     </svg>
                 </button>
                 <div className="justify-self-center cursor-pointer" onClick={() => { setActiveCategory('ALL'); window.history.pushState(null, '', '/'); updateMetaTags(null); }}>
-                    <h1 className="neon-flicker text-3xl md:text-5xl font-bebas tracking-wider leading-none m-0 text-center">KURA<span className="text-outline">STUDIO</span></h1>
+                    <h1 className="m-0 leading-none flex justify-center">
+                        <img src="/logo-kura.png" alt="KURA STUDIO" width="64" height="58" className="h-11 md:h-14 w-auto select-none" decoding="async" draggable={false} />
+                    </h1>
                 </div>
                 <button onClick={() => setIsCartOpen(true)} className="justify-self-end relative p-2 hover:text-kuraRed transition-colors" aria-label="Abrir carrito">
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -268,7 +270,8 @@ function KuraStudio() {
             <div className="flex-1 w-full max-w-[1440px] mx-auto">
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center h-[70vh] bg-black">
-                        <p className="text-4xl md:text-6xl font-bebas text-zinc-800 animate-pulse">CARGANDO SISTEMA...</p>
+                        <img src="/logo-kura.png" alt="KURA STUDIO" width="160" height="146" className="w-28 md:w-40 h-auto animate-pulse opacity-80 select-none" draggable={false} />
+                        <p className="mt-5 text-lg md:text-xl font-bebas text-zinc-700 tracking-[0.3em]">CARGANDO...</p>
                     </div>
                 ) : (
                     <HomeView
@@ -285,7 +288,8 @@ function KuraStudio() {
                 )}
             </div>
 
-            <footer className="py-6 text-center border-t border-zinc-900/50 space-y-3">
+            <footer className="py-8 text-center border-t border-zinc-900/50 space-y-4">
+                <img src="/logo-kura.png" alt="KURA STUDIO" width="80" height="73" loading="lazy" className="h-16 w-auto mx-auto opacity-90 select-none" draggable={false} />
                 <div className="flex items-center justify-center gap-5 flex-wrap px-4">
                     <a href="/como-comprar" className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-zinc-500 hover:text-kuraRed transition-colors">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
