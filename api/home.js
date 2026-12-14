@@ -79,6 +79,25 @@ const img = (src, className, alt, eager, width) =>
     `onload="this.classList.add('img-loaded')" onerror="var o=this.dataset.fallback;if(o&&this.src!==o)this.src=o" ` +
     `alt="${h(alt || 'KURA STUDIO')}" loading="${eager ? 'eager' : 'lazy'}"${eager ? ' fetchpriority="high"' : ''} decoding="async" draggable="false">`;
 
+// ---------- Rotación de productos (idéntica a utils.js: kuraShuffle / kuraRotationSeed) ----------
+const ROTATION_HOURS = 6;
+const rotationSeed = () => Math.floor(Date.now() / (ROTATION_HOURS * 3600 * 1000));
+const kuraShuffle = (list, seed) => {
+    const a = [...list].sort((x, y) => (x.id > y.id ? 1 : x.id < y.id ? -1 : 0));
+    let s = seed | 0;
+    const rnd = () => {
+        s = (s + 0x6D2B79F5) | 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+};
+
 const isInStock = (p) => {
     const sb = p.stockBySizes;
     if (!sb || Object.keys(sb).length === 0) return true;
@@ -115,7 +134,7 @@ function renderHome(products, config) {
     const ordered = managed.length > 0 ? [...managed, ...productCats.filter((c) => !managed.includes(c))] : productCats;
     const categories = ['ALL', ...ordered];
 
-    const visible = products.filter(isInStock);
+    const visible = kuraShuffle(products.filter(isInStock), rotationSeed());
     const latest = sortByRecent(visible).slice(0, 4);
     // Misma rotación diaria que el cliente, usando la hora de Nicaragua (UTC-6).
     const day = new Date(Date.now() - 6 * 3600 * 1000).getUTCDay();

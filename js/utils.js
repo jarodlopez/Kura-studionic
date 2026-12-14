@@ -72,6 +72,29 @@ window.getAttribution = () => {
 };
 window.captureAttribution();
 
+// ===== Rotación de productos en el home =====
+// El orden de las secciones cambia cada ROTATION_HOURS horas, igual para todos los
+// visitantes (la "semilla" es el bloque de tiempo, no un número al azar por visita).
+// Así el HTML pre-renderizado por api/home.js y React coinciden, y el orden no salta
+// mientras alguien navega. ⚠️ Mantener idéntico a api/home.js.
+window.KURA_ROTATION_HOURS = 6;
+window.kuraRotationSeed = () => Math.floor(Date.now() / (window.KURA_ROTATION_HOURS * 3600 * 1000));
+window.kuraShuffle = (list, seed) => {
+    const a = [...list].sort((x, y) => (x.id > y.id ? 1 : x.id < y.id ? -1 : 0)); // base estable
+    let s = seed | 0;
+    const rnd = () => { // mulberry32
+        s = (s + 0x6D2B79F5) | 0;
+        let t = Math.imul(s ^ (s >>> 15), 1 | s);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rnd() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+};
+
 window.trackEvent = async (type, data = {}) => {
     try {
         await fetch('/api/track', {

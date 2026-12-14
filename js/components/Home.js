@@ -80,8 +80,11 @@ window.HomeView = ({ storeConfig, filteredProducts, products, activeCategory, se
         return Object.values(sb).some(qty => Number(qty) > 0);
     };
 
-    const allVisible = products.filter(isInStock);
-    const visibleFiltered = filteredProducts.filter(isInStock);
+    // Orden rotativo: cambia cada KURA_ROTATION_HOURS horas (misma semilla para todos).
+    const shuffled = React.useMemo(() => kuraShuffle(products.filter(isInStock), kuraRotationSeed()), [products]);
+    const rank = React.useMemo(() => new Map(shuffled.map((p, i) => [p.id, i])), [shuffled]);
+    const allVisible = shuffled;
+    const visibleFiltered = filteredProducts.filter(isInStock).sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0));
     const isFiltered = activeCategory !== 'ALL' || searchQuery.trim() !== '';
 
     // Sort by createdAt desc, fall back to doc id (Firestore IDs are roughly chronological)
