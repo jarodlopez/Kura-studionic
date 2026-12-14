@@ -17,7 +17,6 @@ src/input.css              → directivas Tailwind + estilos propios
 tailwind.config.js         → tema (colores, fuentes, animaciones)
 build.js                   → compila js/ → dist/app.js
 dist/                      → SALIDA del build (se commitea; lo sirve Vercel)
-api/hubspot.js             → función serverless de Vercel
 ```
 
 ## Cómo trabajar
