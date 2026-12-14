@@ -170,8 +170,8 @@ function customerLayout(order) {
   </td></tr>
 
   <tr><td align="center" style="padding:34px 28px 0;">
-    <div style="font-family:${FONT_HEAD};font-size:34px;line-height:1.05;letter-spacing:2px;color:#ffffff;">TU ARSENAL</div>
-    <div style="font-family:${FONT_HEAD};font-size:16px;letter-spacing:3px;color:${RED};margin-top:6px;">YA CASI ES TUYO.</div>
+    <div style="font-family:${FONT_HEAD};font-size:34px;line-height:1.05;letter-spacing:2px;color:#ffffff;">TU PEDIDO</div>
+    <div style="font-family:${FONT_HEAD};font-size:16px;letter-spacing:3px;color:${RED};margin-top:6px;">LO QUE ELEGISTE.</div>
   </td></tr>
 
   ${hero ? `<tr><td style="padding:18px 28px 0;"><img src="${hero}" width="504" alt="${esc(items[0].title)}" style="display:block;width:100%;height:auto;border:0;background:#111;">
