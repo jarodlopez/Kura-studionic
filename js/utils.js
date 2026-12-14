@@ -103,12 +103,15 @@ window.kuraShuffle = (list, seed) => {
 // Pantalla de carga: logo de KURA STUDIO con un anillo rojo neón que se va llenando alrededor.
 // Los estilos (.kura-loader, .kura-ring) están en src/input.css.
 window.KuraLoader = ({ size = 168 }) => (
-    <div className="kura-loader" style={{ width: size, height: size }} role="status" aria-label="Cargando">
-        <svg viewBox="0 0 100 100" width={size} height={size} className="kura-loader-svg" aria-hidden="true">
-            <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,0,60,0.12)" strokeWidth="2.5" />
-            <circle className="kura-ring" cx="50" cy="50" r="46" fill="none" stroke="#ff003c" strokeWidth="3" strokeLinecap="round" />
-        </svg>
-        <img src="/logo-kura.png" alt="" width="96" height="88" className="kura-loader-logo select-none" draggable={false} />
+    <div className="flex flex-col items-center">
+        <div className="kura-loader" style={{ width: size, height: size }} role="status" aria-label="Cargando">
+            <svg viewBox="0 0 100 100" width={size} height={size} className="kura-loader-svg" aria-hidden="true">
+                <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,0,60,0.12)" strokeWidth="2.5" />
+                <circle className="kura-ring" cx="50" cy="50" r="46" fill="none" stroke="#ff003c" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+            <img src="/logo-kura.png" alt="" width="96" height="88" className="kura-loader-logo select-none" draggable={false} />
+        </div>
+        <p className="kura-slow">Tu conexión a internet está lenta, ya casi cargamos todo…</p>
     </div>
 );
 

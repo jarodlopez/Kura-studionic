@@ -119,6 +119,7 @@ a:hover > .kodia-logo, .kodia-logo:hover {
 
 /* === Splash de carga inicial (home.html) === */
 #kura-splash {
+  flex-direction: column;
   position: fixed; inset: 0; z-index: 9999; background: #000;
   display: flex; align-items: center; justify-content: center;
   transition: opacity .45s ease;
@@ -127,3 +128,12 @@ a:hover > .kodia-logo, .kodia-logo:hover {
 }
 #kura-splash.kura-splash-out { opacity: 0; pointer-events: none; }
 @keyframes kuraSplashAuto { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+/* Leyenda que aparece solo si la carga tarda más de ~3.5 s (culpa de la conexión) */
+.kura-slow {
+  margin: 22px 24px 0; max-width: 300px; text-align: center;
+  font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: .04em; line-height: 1.6;
+  color: #71717a; opacity: 0;
+  animation: kuraSlowIn .6s ease 3.5s forwards;
+}
+@keyframes kuraSlowIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
