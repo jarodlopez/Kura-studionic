@@ -94,7 +94,7 @@ window.HomeView = ({ storeConfig, filteredProducts, products, activeCategory, se
         return db_ > da ? 1 : db_ < da ? -1 : 0;
     });
 
-    const latestProducts = sortByRecent(allVisible).slice(0, 4);
+    const latestProducts = kuraShuffle(sortByRecent(allVisible).slice(0, KURA_NOVELTY_POOL), kuraNoveltySeed()).slice(0, 4);
 
     // Rotate which category appears first based on day of week
     const managedCats = categories.filter(c => c !== 'ALL');

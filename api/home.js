@@ -82,6 +82,9 @@ const img = (src, className, alt, eager, width) =>
 // ---------- Rotación de productos (idéntica a utils.js: kuraShuffle / kuraRotationSeed) ----------
 const ROTATION_HOURS = 6;
 const rotationSeed = () => Math.floor(Date.now() / (ROTATION_HOURS * 3600 * 1000));
+const NOVELTY_DAYS = 5;
+const NOVELTY_POOL = 12;
+const noveltySeed = () => Math.floor(Date.now() / (NOVELTY_DAYS * 24 * 3600 * 1000)) + 7919;
 const kuraShuffle = (list, seed) => {
     const a = [...list].sort((x, y) => (x.id > y.id ? 1 : x.id < y.id ? -1 : 0));
     let s = seed | 0;
@@ -135,7 +138,7 @@ function renderHome(products, config) {
     const categories = ['ALL', ...ordered];
 
     const visible = kuraShuffle(products.filter(isInStock), rotationSeed());
-    const latest = sortByRecent(visible).slice(0, 4);
+    const latest = kuraShuffle(sortByRecent(visible).slice(0, NOVELTY_POOL), noveltySeed()).slice(0, 4);
     // Misma rotación diaria que el cliente, usando la hora de Nicaragua (UTC-6).
     const day = new Date(Date.now() - 6 * 3600 * 1000).getUTCDay();
     const cats = categories.filter((c) => c !== 'ALL');

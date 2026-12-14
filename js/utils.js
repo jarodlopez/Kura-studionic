@@ -79,6 +79,11 @@ window.captureAttribution();
 // mientras alguien navega. ⚠️ Mantener idéntico a api/home.js.
 window.KURA_ROTATION_HOURS = 6;
 window.kuraRotationSeed = () => Math.floor(Date.now() / (window.KURA_ROTATION_HOURS * 3600 * 1000));
+// "Últimas novedades": toma las NOVELTY_POOL prendas más recientes y muestra 4 de ellas,
+// rotando cada KURA_NOVELTY_DAYS días (semilla propia, distinta a la de las colecciones).
+window.KURA_NOVELTY_DAYS = 5;
+window.KURA_NOVELTY_POOL = 12;
+window.kuraNoveltySeed = () => Math.floor(Date.now() / (window.KURA_NOVELTY_DAYS * 24 * 3600 * 1000)) + 7919;
 window.kuraShuffle = (list, seed) => {
     const a = [...list].sort((x, y) => (x.id > y.id ? 1 : x.id < y.id ? -1 : 0)); // base estable
     let s = seed | 0;
