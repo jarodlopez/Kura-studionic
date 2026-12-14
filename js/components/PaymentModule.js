@@ -85,7 +85,6 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
 
         setIsUploading(false);
         if (ok) {
-            fetch('/api/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'receipt_received', orderNumber: order.orderNumber, token: order.paymentToken }), keepalive: true }).catch(() => {});
             onPaid && onPaid();
         } else {
             // No perder la venta: el comprobante ya está subido; que lo envíe por WhatsApp.

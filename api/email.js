@@ -6,8 +6,8 @@
 // endpoint para mandar correos con texto arbitrario.
 //
 // Eventos:
-//   order_created     → aviso al dueño + confirmación al cliente (si dejó email)
-//   receipt_received  → aviso al dueño + acuse al cliente (si dejó email)
+//   order_created → UN solo correo por orden: aviso al dueño + confirmación al
+//                   cliente (si dejó email), con estado "pendiente de validar pago".
 //
 // El envío real lo hace un Google Apps Script (gratis), ver apps-script/EmailService.gs.
 //
@@ -20,7 +20,9 @@ const FIRESTORE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/datab
 const SITE = 'https://kura-studionic.vercel.app';
 const WA = 'https://wa.me/50587091008';
 const RED = '#ff003c';
-const EVENTS = ['order_created', 'receipt_received'];
+const LOGO = `${SITE}/logo-email.png`;
+const STATUS_PENDING = 'PENDIENTE DE VALIDAR PAGO';
+const EVENTS = ['order_created'];
 
 const b64url = (buf) => Buffer.from(buf).toString('base64').replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
 
@@ -64,28 +66,39 @@ const fromFields = (fields) => {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const itemPrice = (i) => (i.discountPrice && i.discountPrice > 0 ? i.discountPrice : i.price) || 0;
+// Miniatura 160px en JPG (los clientes de correo no soportan WebP de forma fiable).
+const thumb = (url) => {
+    if (!url || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return '';
+    return `https://wsrv.nl/?url=${encodeURIComponent(url.replace(/^https?:\/\//i, ''))}&w=112&h=140&fit=cover&output=jpg&q=80`;
+};
 const isEmail = (s) => typeof s === 'string' && /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(s) && s.length <= 120;
 
 // ---------- Plantilla HTML (tablas + estilos en línea: compatible con Gmail/Outlook) ----------
 function layout({ preheader, title, intro, order, extraRows = '', cta }) {
-    const items = (order.items || []).map((i) => `
+    const badge = `<div style="display:inline-block;margin-top:12px;padding:5px 10px;border:1px solid ${RED};color:${RED};font-size:11px;font-weight:bold;letter-spacing:2px;">${STATUS_PENDING}</div>`;
+    const items = (order.items || []).map((i) => {
+        const img = thumb(i.images?.[0]);
+        return `
         <tr>
-          <td style="padding:10px 0;border-bottom:1px solid #222;color:#fff;font-size:14px;">${esc(i.title)}${i.selectedSize ? ` <span style="color:#888;">· Talla ${esc(i.selectedSize)}</span>` : ''}</td>
+          <td width="64" style="padding:10px 12px 10px 0;border-bottom:1px solid #222;">${img ? `<img src="${img}" width="56" height="70" alt="" style="display:block;width:56px;height:70px;object-fit:cover;border:1px solid #222;">` : ''}</td>
+          <td style="padding:10px 0;border-bottom:1px solid #222;color:#fff;font-size:14px;">${esc(i.title)}${i.selectedSize ? `<br><span style="color:#888;font-size:12px;">Talla ${esc(i.selectedSize)}</span>` : ''}</td>
           <td align="right" style="padding:10px 0;border-bottom:1px solid #222;color:#fff;font-size:14px;white-space:nowrap;">NIO ${itemPrice(i)}</td>
-        </tr>`).join('');
+        </tr>`;
+    }).join('');
     const row = (label, value, color = '#aaa') =>
         `<tr><td style="padding:3px 0;color:#888;font-size:13px;">${label}</td><td align="right" style="padding:3px 0;color:${color};font-size:13px;">${value}</td></tr>`;
     return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#050505;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#050505;"><tr><td align="center" style="padding:24px 12px;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#0b0b0b;border:1px solid #222;font-family:Arial,Helvetica,sans-serif;">
-    <tr><td align="center" style="padding:28px 24px 8px;">
-      <div style="font-family:'Arial Black',Impact,sans-serif;font-size:30px;letter-spacing:6px;color:#fff;">KURA<span style="color:${RED};">STUDIO</span></div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#000000;border:1px solid #222;font-family:Arial,Helvetica,sans-serif;">
+    <tr><td align="center" style="padding:28px 24px 8px;background:#000000;">
+      <img src="${LOGO}" width="150" height="150" alt="KURA STUDIO" style="display:block;border:0;outline:none;width:150px;height:auto;background:#000000;">
       <div style="height:3px;width:48px;background:${RED};margin:14px auto 0;"></div>
     </td></tr>
     <tr><td style="padding:20px 28px 4px;">
       <h1 style="margin:0 0 8px;color:#fff;font-size:22px;letter-spacing:1px;">${title}</h1>
       <p style="margin:0;color:#bbb;font-size:14px;line-height:1.6;">${intro}</p>
+      ${badge}
     </td></tr>
     <tr><td style="padding:18px 28px 4px;">
       <div style="color:${RED};font-size:12px;letter-spacing:3px;font-weight:bold;">ORDEN ${esc(order.orderNumber)}</div>
@@ -127,7 +140,7 @@ function buildEmails(event, order) {
             html: layout({
                 preheader: `${c.name} · NIO ${order.total}`,
                 title: 'NUEVA ORDEN',
-                intro: 'Se creó una orden en la tienda. Aún está pendiente de pago.',
+                intro: 'Se creó una orden en la tienda. Valida el pago en el admin cuando llegue el comprobante.',
                 order, extraRows: clientBlock,
                 cta: { href: `${SITE}/admin`, label: 'ABRIR ADMIN' },
             }),
@@ -137,35 +150,9 @@ function buildEmails(event, order) {
                 audience: 'customer', to: c.email,
                 subject: `Recibimos tu orden ${order.orderNumber} — KURA STUDIO`,
                 html: layout({
-                    preheader: 'Tu orden fue registrada. Falta completar el pago.',
+                    preheader: 'Tu orden fue registrada y está pendiente de validar el pago.',
                     title: `GRACIAS, ${esc((c.name || '').split(' ')[0])}`,
-                    intro: 'Registramos tu orden. Para confirmarla, completa el pago por transferencia subiendo tu comprobante, o coordina con nosotros por WhatsApp.',
-                    order,
-                    cta: { href: WA, label: 'ESCRIBIR POR WHATSAPP' },
-                }),
-            });
-        }
-    }
-    if (event === 'receipt_received') {
-        emails.push({
-            audience: 'owner',
-            subject: `💸 Comprobante recibido — ${order.orderNumber} (NIO ${order.total})`,
-            html: layout({
-                preheader: `${c.name} subió su comprobante`,
-                title: 'COMPROBANTE RECIBIDO',
-                intro: `Verifica el pago${order.paymentReference ? ` (ref. ${esc(order.paymentReference)})` : ''} y confirma la orden desde el admin.`,
-                order, extraRows: clientBlock,
-                cta: { href: `${SITE}/admin`, label: 'VERIFICAR EN ADMIN' },
-            }),
-        });
-        if (isEmail(c.email)) {
-            emails.push({
-                audience: 'customer', to: c.email,
-                subject: `Recibimos tu comprobante — ${order.orderNumber}`,
-                html: layout({
-                    preheader: 'Estamos verificando tu pago.',
-                    title: 'COMPROBANTE RECIBIDO',
-                    intro: 'Estamos verificando tu pago. Te contactaremos por WhatsApp para coordinar la entrega.',
+                    intro: 'Registramos tu orden. Está pendiente de validar tu pago: sube tu comprobante de transferencia o coordina con nosotros por WhatsApp.',
                     order,
                     cta: { href: WA, label: 'ESCRIBIR POR WHATSAPP' },
                 }),
@@ -205,8 +192,6 @@ export default async function handler(req, res) {
         const order = fromFields((await r.json()).fields || {});
 
         if (!order.paymentToken || order.paymentToken !== token) return res.status(403).json({ error: 'invalid_token' });
-        // El comprobante solo se avisa si la orden realmente lo tiene.
-        if (event === 'receipt_received' && !order.receiptUrl) return res.status(409).json({ error: 'no_receipt' });
         // Anti-duplicados: cada evento se envía una sola vez por orden.
         const flag = `emailSent_${event}`;
         if (order[flag]) return res.status(200).json({ success: true, already: true });
