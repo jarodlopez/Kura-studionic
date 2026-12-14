@@ -36,6 +36,7 @@ function CheckoutApp() {
         try { return JSON.parse(localStorage.getItem(PENDING_KEY)) || null; } catch { return null; }
     });
     const [paid, setPaid] = useState(false);
+    const [paidInfo, setPaidInfo] = useState(null); // { receiptUrl, reference } del comprobante recién enviado
 
     // GA4: begin_checkout al entrar a la página con carrito (y sin orden pendiente)
     useEffect(() => {
@@ -124,7 +125,8 @@ function CheckoutApp() {
         setIsSubmitting(false);
     };
 
-    const handlePaid = () => {
+    const handlePaid = (info) => {
+        if (info) setPaidInfo(info);
         // GA4 purchase: se dispara cuando el cliente sube el comprobante (pago por transferencia).
         try {
             const o = activeOrder;
@@ -171,19 +173,64 @@ function CheckoutApp() {
 
     // --- Pago completado ---
     if (paid) {
+        const o = activeOrder || {};
+        // Mensaje de WhatsApp con los datos de la compra. El link del PRIMER producto va
+        // antes que el del comprobante para que WhatsApp lo use como vista previa
+        // (imagen + título, vía las etiquetas OG que sirve middleware.js).
+        const buildPaidWaUrl = () => {
+            const origin = window.location.origin;
+            const items = Array.isArray(o.items) ? o.items : [];
+            const L = [];
+            L.push('✅ *COMPROBANTE DE PAGO ENVIADO*');
+            L.push(`Orden: *${o.orderNumber || ''}*`);
+            if (o.customer?.name) L.push(`Cliente: ${o.customer.name}`);
+            L.push(`Total: NIO ${o.total ?? ''}`);
+            if (paidInfo?.reference) L.push(`Referencia: ${paidInfo.reference}`);
+            L.push('Estado: pendiente de validar el pago');
+            if (items.length) {
+                L.push('', '🛍️ *Prendas:*');
+                items.forEach(i => {
+                    L.push(`▪️ ${i.title}${i.selectedSize ? ` (${i.selectedSize})` : ''} — NIO ${getPrice(i)}`);
+                    if (i.id) L.push(`${origin}/producto/${i.id}`);
+                });
+            }
+            const receipt = paidInfo?.receiptUrl || o.receiptUrl;
+            if (receipt) L.push('', `🧾 Comprobante: ${receipt}`);
+            L.push('', 'Hola KURA STUDIO, ¿me ayudan a validar mi pago? 🖤');
+            return `https://wa.me/50587091008?text=${encodeURIComponent(L.join('\n'))}`;
+        };
         return (
             <div className="min-h-screen bg-black flex flex-col items-center justify-center p-4">
-                <div className="w-full max-w-md border border-green-700 bg-black rounded-2xl overflow-hidden">
-                    <div className="bg-green-600 px-6 py-4 flex items-center gap-3">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-black shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
-                        <h2 className="font-bebas text-3xl text-black tracking-widest">COMPROBANTE ENVIADO</h2>
-                    </div>
-                    <div className="p-6 space-y-4">
-                        <p className="font-bebas text-2xl text-kuraRed">{activeOrder?.orderNumber}</p>
-                        <div className="flex items-start gap-3 border border-zinc-800 p-4 bg-zinc-950 rounded-xl">
-                            <span className="w-2 h-2 bg-yellow-400 rounded-full mt-1.5 shrink-0 animate-pulse"></span>
-                            <p className="text-zinc-400 text-xs leading-relaxed">Recibimos tu comprobante. Verificaremos el pago en las próximas 24 horas y te contactaremos por WhatsApp para coordinar la entrega. 🖤</p>
+                <style>{`
+                    @keyframes kuraCheckPulse {
+                        0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(34,197,94,0.55); }
+                        70%  { transform: scale(1.06); box-shadow: 0 0 0 26px rgba(34,197,94,0); }
+                        100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+                    }
+                    @keyframes kuraCheckDraw { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+                `}</style>
+                <div className="w-full max-w-md border border-zinc-800 bg-black rounded-2xl overflow-hidden">
+                    <div className="p-8 space-y-6 text-center">
+                        <div className="mx-auto flex items-center justify-center rounded-full"
+                            style={{ width: 112, height: 112, background: '#ffffff', border: '6px solid #22c55e', animation: 'kuraCheckPulse 1.8s ease-out infinite' }}>
+                            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                                <polyline points="20 6 9 17 4 12" strokeDasharray="40" style={{ animation: 'kuraCheckDraw 0.7s ease-out 0.2s both' }} />
+                            </svg>
                         </div>
+                        <div>
+                            <h2 className="font-bebas text-3xl text-white tracking-widest leading-tight">PAGO EN VALIDACIÓN</h2>
+                            <p className="font-bebas text-2xl text-kuraRed mt-1">{o.orderNumber}</p>
+                        </div>
+                        <p className="text-zinc-400 text-sm leading-relaxed">
+                            Recibimos tu comprobante. Estamos validando tu pago; en las próximas 24 horas te contactaremos por WhatsApp para coordinar la entrega. 🖤
+                        </p>
+                        <a href={buildPaidWaUrl()} target="_blank" rel="noopener noreferrer"
+                            onClick={() => trackEvent('whatsapp_click', { source: 'paid_receipt', orderNumber: o.orderNumber })}
+                            className="flex items-center justify-center gap-3 w-full py-4 rounded-xl font-bold tracking-widest text-sm text-black transition-transform hover:scale-[1.02]"
+                            style={{ background: '#25D366' }}>
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="#000"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                            ENVIAR COMPROBANTE POR WHATSAPP
+                        </a>
                         <a href="/" className="block w-full py-3 text-xs font-bold tracking-widest text-zinc-500 hover:text-white transition-colors border border-zinc-800 hover:border-zinc-600 rounded-xl text-center">
                             VOLVER A LA TIENDA
                         </a>

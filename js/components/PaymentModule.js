@@ -4,7 +4,7 @@
 // continuar por WhatsApp para que un agente le ayude a finalizar y validar.
 //
 // Globals: React, uploadToImgBB, optimizeImg (de js/utils.js)
-// Props: order, bankAccounts, waNumber, onPaid(), onCancel()
+// Props: order, bankAccounts, waNumber, onPaid({ receiptUrl, reference }), onCancel()
 
 window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', onPaid, onCancel }) => {
     const { useState } = React;
@@ -85,7 +85,7 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
 
         setIsUploading(false);
         if (ok) {
-            onPaid && onPaid();
+            onPaid && onPaid({ receiptUrl, reference: ref });
         } else {
             // No perder la venta: el comprobante ya está subido; que lo envíe por WhatsApp.
             setFallbackReceipt(receiptUrl);
