@@ -28,7 +28,7 @@ function CheckoutApp() {
     const [discountError, setDiscountError] = useState('');
 
     const [bankAccounts, setBankAccounts] = useState(DEFAULT_BANKS);
-    const [formData, setFormData] = useState({ name: '', phone: '', address: '' });
+    const [formData, setFormData] = useState({ name: '', phone: '', address: '', email: '' });
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Orden activa (recién creada o reanudada desde caché) y estado de pago
@@ -102,6 +102,7 @@ function CheckoutApp() {
                 attribution: getAttribution(),
             };
             await db.collection("orders").doc(orderNum).set(order);
+            fetch('/api/email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'order_created', orderNumber: orderNum, token: paymentToken }), keepalive: true }).catch(() => {});
             trackEvent('checkout_started', { itemCount: cart.length, subtotal: cartSubtotal });
             gaEvent('add_shipping_info', { currency: GA_CURRENCY, value: gaValue(cart), coupon: appliedDiscount?.code || undefined, shipping_tier: shippingZoneLabel, items: gaItems(cart) });
 
@@ -336,6 +337,9 @@ function CheckoutApp() {
                             className="w-full bg-black border border-zinc-800 p-3 text-white outline-none focus:border-kuraRed transition-colors rounded-xl" />
                         <input required type="tel" placeholder="TELÉFONO (Ej: 8888 8888)"
                             value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                            className="w-full bg-black border border-zinc-800 p-3 text-white outline-none focus:border-kuraRed transition-colors rounded-xl" />
+                        <input type="email" placeholder="EMAIL (OPCIONAL, PARA RECIBIR TU CONFIRMACIÓN)" autoComplete="email"
+                            value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value.trim().toLowerCase() })}
                             className="w-full bg-black border border-zinc-800 p-3 text-white outline-none focus:border-kuraRed transition-colors rounded-xl" />
                         <textarea required placeholder="DIRECCIÓN EXACTA"
                             value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value.toUpperCase() })}
