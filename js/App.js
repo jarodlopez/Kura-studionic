@@ -186,6 +186,24 @@ function KuraStudio() {
         fetchData();
     }, []);
 
+    // Retira la pantalla de carga (#kura-splash, definida en home.html) cuando el anillo ya se
+    // llenó (mín. 1.7 s) y el hero + las primeras fotos terminaron de cargar (tope 4.5 s).
+    const splashDone = React.useRef(false);
+    useEffect(() => {
+        const el = document.getElementById('kura-splash');
+        if (!el || splashDone.current || isLoading) return;
+        splashDone.current = true;
+        const urls = [];
+        const hero = storeConfig.heroSlides?.[0]?.image;
+        if (hero) urls.push(optimizeImg(hero, 1600));
+        products.slice(0, 8).forEach(p => { if (p.images?.[0]) urls.push(optimizeImg(p.images[0], 600)); });
+        kuraGate(window.__kuraT0 || 0, urls).then(() => {
+            el.classList.add('kura-splash-out');
+            try { sessionStorage.setItem('kura_splash', '1'); } catch {}
+            setTimeout(() => el.remove(), 450);
+        });
+    }, [isLoading]);
+
     useEffect(() => {
         let result = [...products];
         if (activeCategory !== 'ALL') result = result.filter(p => p.category === activeCategory);

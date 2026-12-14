@@ -56,6 +56,8 @@ function KuraProduct() {
         if (!productId) { window.location.replace('/'); return; }
 
         const load = async () => {
+            const t0 = performance.now();
+            let gateUrls = [];
             setIsLoading(true);
             try {
                 const snap = await db.collection("products").doc(productId).get();
@@ -63,6 +65,7 @@ function KuraProduct() {
                 const prod = { id: snap.id, ...snap.data() };
                 if (!prod.title) { setNotFound(true); setIsLoading(false); return; }
                 setProduct(prod);
+                gateUrls = [optimizeImg(prod.images?.[0], 900)].filter(Boolean);
                 document.title = `${prod.title} – KURA STUDIO`;
 
                 let conf = {}, codes = [], prods = [];
@@ -97,6 +100,8 @@ function KuraProduct() {
                 trackEvent('product_view', { productId: prod.id, productTitle: prod.title, category: prod.category || '' });
                 gaEvent('view_item', { currency: GA_CURRENCY, value: getPrice(prod), items: gaItems([prod]) });
             } catch (e) { console.error(e); setNotFound(true); }
+            // El anillo termina de llenarse y la foto principal ya está cargada antes de mostrar la página.
+            await kuraGate(t0, gateUrls);
             setIsLoading(false);
         };
         load();

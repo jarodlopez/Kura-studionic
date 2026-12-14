@@ -112,6 +112,23 @@ window.KuraLoader = ({ size = 168 }) => (
     </div>
 );
 
+// Mantiene la pantalla de carga un mínimo de tiempo (para que el anillo termine de llenarse)
+// y espera a que carguen las imágenes clave (con tope máximo para no bloquear nunca).
+// Precarga con las MISMAS URLs que usará la página, así el navegador ya las tiene en caché.
+window.kuraGate = async (t0, urls = [], minMs = 1700, maxMs = 4500) => {
+    const loadImg = (u) => new Promise((resolve) => {
+        if (!u) return resolve();
+        const im = new Image();
+        im.onload = im.onerror = () => resolve();
+        im.src = u;
+    });
+    const imgs = Promise.all(urls.map(loadImg));
+    const cap = new Promise((r) => setTimeout(r, Math.max(0, maxMs - (performance.now() - t0))));
+    await Promise.race([imgs, cap]);
+    const rest = minMs - (performance.now() - t0);
+    if (rest > 0) await new Promise((r) => setTimeout(r, rest));
+};
+
 window.trackEvent = async (type, data = {}) => {
     try {
         await fetch('/api/track', {

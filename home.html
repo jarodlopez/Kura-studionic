@@ -92,6 +92,15 @@
     <script defer src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
+    <!-- Pantalla de carga: se pinta desde el primer instante. App.js la retira cuando el anillo
+         se llenó y las fotos principales cargaron. Solo se muestra una vez por sesión. -->
+    <div id="kura-splash" role="status" aria-label="Cargando">
+        <div class="kura-loader" style="width:168px;height:168px">
+            <svg viewBox="0 0 100 100" width="168" height="168" class="kura-loader-svg" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,0,60,0.12)" stroke-width="2.5"/><circle class="kura-ring" cx="50" cy="50" r="46" fill="none" stroke="#ff003c" stroke-width="3" stroke-linecap="round"/></svg>
+            <img src="/logo-kura.png" alt="" width="96" height="88" class="kura-loader-logo" draggable="false">
+        </div>
+    </div>
+    <script>window.__kuraT0=performance.now();try{if(sessionStorage.getItem('kura_splash')){var s=document.getElementById('kura-splash');s.parentNode.removeChild(s);}}catch(e){}</script>
     <div id="root"></div>
     <!-- App pre-compilada (JSX ya transpilado + init de Firebase). Generado con `npm run build`. -->
     <script src="/dist/app.js" defer></script>
