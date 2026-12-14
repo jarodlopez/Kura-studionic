@@ -290,8 +290,7 @@ function KuraStudio() {
             <div className="flex-1 w-full max-w-[1440px] mx-auto">
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center h-[70vh] bg-black">
-                        <img src="/logo-kura.png" alt="KURA STUDIO" width="160" height="146" className="w-28 md:w-40 h-auto animate-pulse opacity-80 select-none" draggable={false} />
-                        <p className="mt-5 text-lg md:text-xl font-bebas text-zinc-700 tracking-[0.3em]">CARGANDO...</p>
+                        <KuraLoader size={168} />
                     </div>
                 ) : (
                     <HomeView

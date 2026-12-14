@@ -98,3 +98,21 @@ a:hover > .kodia-logo, .kodia-logo:hover {
   opacity: 1; transform: scale(1.05);
   filter: drop-shadow(0 0 6px rgba(199,251,39,0.85)) drop-shadow(0 0 16px rgba(199,251,39,0.5));
 }
+
+/* === Pantalla de carga: anillo rojo neón que se llena alrededor del logo === */
+.kura-loader { position: relative; display: flex; align-items: center; justify-content: center; }
+.kura-loader-svg { position: absolute; inset: 0; transform: rotate(-90deg); overflow: visible; }
+.kura-loader-logo { width: 54%; height: auto; position: relative; filter: drop-shadow(0 0 8px rgba(255,0,60,0.35)); }
+.kura-ring {
+  stroke-dasharray: 289.03;            /* 2π · r (r = 46) */
+  stroke-dashoffset: 289.03;
+  filter: drop-shadow(0 0 4px #ff003c) drop-shadow(0 0 10px rgba(255,0,60,0.8));
+  animation: kuraRingFill 2.2s cubic-bezier(.65,0,.35,1) infinite;
+}
+@keyframes kuraRingFill {
+  0%   { stroke-dashoffset: 289.03; opacity: 1; }
+  70%  { stroke-dashoffset: 0;      opacity: 1; }
+  88%  { stroke-dashoffset: 0;      opacity: 1; }
+  100% { stroke-dashoffset: 0;      opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .kura-ring { animation: none; stroke-dashoffset: 0; } }

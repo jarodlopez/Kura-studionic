@@ -104,7 +104,7 @@ function KuraProduct() {
 
     if (isLoading) return (
         <div className="flex items-center justify-center h-screen bg-black">
-            <p className="font-bebas text-4xl md:text-6xl text-zinc-800 animate-pulse">CARGANDO SISTEMA...</p>
+            <KuraLoader size={168} />
         </div>
     );
 
