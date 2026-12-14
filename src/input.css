@@ -87,3 +87,14 @@ img { -webkit-user-drag: none; -webkit-touch-callout: none; pointer-events: none
 }
 .logo-aura { animation: logoAura 2.4s ease-in-out infinite; will-change: filter; }
 @media (prefers-reduced-motion: reduce) { .logo-aura { animation: none; filter: drop-shadow(0 0 8px rgba(255,0,60,0.6)); } }
+
+/* === Logo Kodialabs (footer): aura verde lima como la estrella del logo === */
+.kodia-logo {
+  opacity: 0.9;
+  filter: drop-shadow(0 0 4px rgba(199,251,39,0.55)) drop-shadow(0 0 10px rgba(199,251,39,0.28));
+  transition: filter .25s ease, opacity .25s ease, transform .25s ease;
+}
+a:hover > .kodia-logo, .kodia-logo:hover {
+  opacity: 1; transform: scale(1.05);
+  filter: drop-shadow(0 0 6px rgba(199,251,39,0.85)) drop-shadow(0 0 16px rgba(199,251,39,0.5));
+}

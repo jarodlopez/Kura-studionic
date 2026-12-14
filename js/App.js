@@ -319,9 +319,7 @@ function KuraStudio() {
                         PRIVACIDAD
                     </a>
                 </div>
-                <p style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 300, letterSpacing: '0.08em' }} className="text-[10px] text-zinc-700">
-                    powered by <a href="https://www.instagram.com/kodialabs?igsh=MW02OGxieWp2Z2NrdQ==" target="_blank" rel="noopener noreferrer" className="text-zinc-500 hover:text-kuraRed transition-colors">Kodialabs</a>
-                </p>
+                <p className="flex justify-center items-center"><a href="https://kodialabs-chi.vercel.app" target="_blank" rel="noopener noreferrer" aria-label="Kodialabs" title="Kodialabs" className="inline-block"><img src="/kodialabs-logo.png" alt="Kodialabs" width="72" height="16" loading="lazy" className="kodia-logo h-4 w-auto select-none" draggable={false} /></a></p>
             </footer>
 
             <MiniCart
