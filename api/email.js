@@ -19,7 +19,7 @@ const PROJECT = 'kuranic-b1034';
 const FIRESTORE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 // Se recalcula en cada petición con el dominio REAL desde el que se llama (así el logo
 // y los enlaces funcionan aunque el sitio se sirva desde otro dominio o proyecto).
-let SITE = 'https://kura-studionic.vercel.app';
+let SITE = 'https://kura-studiostore.vercel.app';
 const WA = 'https://wa.me/50587091008';
 const RED = '#ff003c';
 let LOGO = `${SITE}/logo-email.png`;
