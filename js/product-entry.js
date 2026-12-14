@@ -138,7 +138,7 @@ function KuraProduct() {
 
             <header className="px-4 md:px-8 py-4 flex justify-between items-center border-b border-zinc-900 bg-black/95 backdrop-blur-md sticky top-0 z-40">
                 <div className="cursor-pointer" onClick={() => window.location.href = '/'}>
-                    <h1 className="m-0 leading-none"><img src="/logo-kura.png" alt="KURA STUDIO" width="64" height="58" className="h-11 md:h-14 w-auto select-none" decoding="async" draggable={false} /></h1>
+                    <h1 className="m-0 leading-none"><img src="/logo-kura.png" alt="KURA STUDIO" width="64" height="58" className="logo-aura h-9 md:h-11 w-auto select-none" decoding="async" draggable={false} /></h1>
                 </div>
                 <button onClick={() => setIsCartOpen(true)} className="relative p-2 hover:text-kuraRed transition-colors" aria-label="Abrir carrito">
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">

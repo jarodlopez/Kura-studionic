@@ -51,10 +51,13 @@ if (new URLSearchParams(window.location.search).get('refresh') === '1') {
 function KuraStudio() {
     const { useState, useEffect } = React;
 
-    const [products, setProducts] = useState([]);
-    const [filteredProducts, setFilteredProducts] = useState([]);
-    const [storeConfig, setStoreConfig] = useState({ heroSlides: [] });
-    const [isLoading, setIsLoading] = useState(true);
+    // Datos inyectados por api/home.js en el HTML (si existen): la tienda pinta al instante
+    // sin esperar a Firestore. Si no existen, se cargan como siempre.
+    const SEED = window.__KURA_DATA__ || null;
+    const [products, setProducts] = useState(SEED?.products || []);
+    const [filteredProducts, setFilteredProducts] = useState(SEED?.products || []);
+    const [storeConfig, setStoreConfig] = useState(SEED?.config || { heroSlides: [] });
+    const [isLoading, setIsLoading] = useState(!SEED);
 
     const [activeCategory, setActiveCategory] = useState('ALL');
     const [searchQuery, setSearchQuery] = useState('');
@@ -119,12 +122,29 @@ function KuraStudio() {
         };
 
         const fetchData = async () => {
-            setIsLoading(true);
+            if (!SEED) setIsLoading(true);
             if (!sessionStorage.getItem('kura_session')) {
                 sessionStorage.setItem('kura_session', '1');
                 trackEvent('page_view');
             }
             try {
+                if (SEED && Array.isArray(SEED.products)) {
+                    // Productos, hero y pop-ups ya vienen en el HTML. Solo falta lo que no es público
+                    // para el render inicial: los códigos de descuento (en segundo plano).
+                    gaEvent('view_item_list', { item_list_name: 'Catálogo', items: gaItems(SEED.products.slice(0, 30)) });
+                    const banners = SEED.banners || [];
+                    if (banners.length > 0) { setPopupBanners(banners); setTimeout(() => setIsPopupVisible(true), 2000); }
+                    let codes = [];
+                    try {
+                        const codesSnap = await db.collection("discountCodes").get();
+                        codes = codesSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                        setDiscountCodes(codes);
+                    } catch (e) { console.error("Error cargando códigos", e); }
+                    saveToCache(SEED.products, SEED.config || {}, codes, banners);
+                    checkDynamicLink(SEED.products, SEED.config || {});
+                    setIsLoading(false);
+                    return;
+                }
                 const cached = loadFromCache();
                 if (cached) {
                     setProducts(cached.products); setFilteredProducts(cached.products);
@@ -236,7 +256,7 @@ function KuraStudio() {
                 </button>
                 <div className="justify-self-center cursor-pointer" onClick={() => { setActiveCategory('ALL'); window.history.pushState(null, '', '/'); updateMetaTags(null); }}>
                     <h1 className="m-0 leading-none flex justify-center">
-                        <img src="/logo-kura.png" alt="KURA STUDIO" width="64" height="58" className="h-11 md:h-14 w-auto select-none" decoding="async" draggable={false} />
+                        <img src="/logo-kura.png" alt="KURA STUDIO" width="64" height="58" className="logo-aura h-9 md:h-11 w-auto select-none" decoding="async" draggable={false} />
                     </h1>
                 </div>
                 <button onClick={() => setIsCartOpen(true)} className="justify-self-end relative p-2 hover:text-kuraRed transition-colors" aria-label="Abrir carrito">
@@ -288,8 +308,7 @@ function KuraStudio() {
                 )}
             </div>
 
-            <footer className="py-8 text-center border-t border-zinc-900/50 space-y-4">
-                <img src="/logo-kura.png" alt="KURA STUDIO" width="80" height="73" loading="lazy" className="h-16 w-auto mx-auto opacity-90 select-none" draggable={false} />
+            <footer className="py-6 text-center border-t border-zinc-900/50 space-y-3">
                 <div className="flex items-center justify-center gap-5 flex-wrap px-4">
                     <a href="/como-comprar" className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-zinc-500 hover:text-kuraRed transition-colors">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>

@@ -78,3 +78,12 @@ img { -webkit-user-drag: none; -webkit-touch-callout: none; pointer-events: none
   animation: neonFlicker 7s ease-in-out infinite;
   will-change: opacity;
 }
+
+
+/* === Logo con aura roja que palpita (header) === */
+@keyframes logoAura {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(255,0,60,0.45)) drop-shadow(0 0 10px rgba(255,0,60,0.25)); }
+  50%      { filter: drop-shadow(0 0 9px rgba(255,0,60,0.95)) drop-shadow(0 0 22px rgba(255,0,60,0.55)); }
+}
+.logo-aura { animation: logoAura 2.4s ease-in-out infinite; will-change: filter; }
+@media (prefers-reduced-motion: reduce) { .logo-aura { animation: none; filter: drop-shadow(0 0 8px rgba(255,0,60,0.6)); } }

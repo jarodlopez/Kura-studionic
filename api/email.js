@@ -17,10 +17,12 @@ import crypto from 'crypto';
 
 const PROJECT = 'kuranic-b1034';
 const FIRESTORE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
-const SITE = 'https://kura-studionic.vercel.app';
+// Se recalcula en cada petición con el dominio REAL desde el que se llama (así el logo
+// y los enlaces funcionan aunque el sitio se sirva desde otro dominio o proyecto).
+let SITE = 'https://kura-studionic.vercel.app';
 const WA = 'https://wa.me/50587091008';
 const RED = '#ff003c';
-const LOGO = `${SITE}/logo-email.png`;
+let LOGO = `${SITE}/logo-email.png`;
 const STATUS_PENDING = 'PENDIENTE DE VALIDAR PAGO';
 const EVENTS = ['order_created'];
 
@@ -197,7 +199,7 @@ function customerLayout(order) {
 
   <tr><td align="center" style="padding:40px 28px 36px;color:#777;font-size:12px;line-height:1.7;">
     KURA STUDIO es para quienes visten con intención.<br>
-    <a href="${SITE}" style="color:#aaa;">kura-studionic.vercel.app</a> · <a href="${WA}" style="color:#aaa;">WhatsApp</a><br>
+    <a href="${SITE}" style="color:#aaa;">${esc(SITE.replace(/^https?:\/\//, ''))}</a> · <a href="${WA}" style="color:#aaa;">WhatsApp</a><br>
     <span style="color:#555;">KURA STUDIO · Nicaragua</span>
   </td></tr>
 </table>
@@ -256,6 +258,12 @@ export default async function handler(req, res) {
     const { FIREBASE_SERVICE_ACCOUNT, EMAIL_SCRIPT_URL, EMAIL_SECRET, OWNER_EMAIL } = process.env;
     if (!FIREBASE_SERVICE_ACCOUNT || !EMAIL_SCRIPT_URL || !EMAIL_SECRET || !OWNER_EMAIL) {
         return res.status(500).json({ error: 'config_missing' });
+    }
+    // Dominio real de la petición (validado: solo letras, números, puntos y guiones).
+    const host = String(req.headers?.['x-forwarded-host'] || req.headers?.host || '').split(',')[0].trim();
+    if (/^[a-z0-9.-]+(:\d+)?$/i.test(host) && !/^(localhost|127\.)/i.test(host)) {
+        SITE = `https://${host}`;
+        LOGO = `${SITE}/logo-email.png`;
     }
     try {
         const { event, orderNumber, token } = req.body || {};

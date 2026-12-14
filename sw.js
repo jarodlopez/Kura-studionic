@@ -1,11 +1,10 @@
-const CACHE = 'kura-store-v3';
+const CACHE = 'kura-store-v4';
 const FONT_CACHE = 'kura-fonts-v1';
 const IMG_CACHE = 'kura-img-v1';
 const IMG_CACHE_MAX = 150;
 
 const PRECACHE = [
   '/',
-  '/index.html',
   '/dist/app.js',
   '/dist/styles.css',
 ];

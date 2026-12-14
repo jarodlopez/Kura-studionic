@@ -3,11 +3,38 @@
   "outputDirectory": ".",
   "installCommand": "npm install",
   "rewrites": [
-    { "source": "/admin", "destination": "/admin/index.html" },
-    { "source": "/admin/", "destination": "/admin/index.html" },
-    { "source": "/checkout", "destination": "/checkout.html" },
-    { "source": "/como-comprar", "destination": "/como-comprar.html" },
-    { "source": "/privacidad", "destination": "/privacidad.html" },
-    { "source": "/producto/:path*", "destination": "/product.html" }
-  ]
+    {
+      "source": "/",
+      "destination": "/api/home"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/checkout",
+      "destination": "/checkout.html"
+    },
+    {
+      "source": "/como-comprar",
+      "destination": "/como-comprar.html"
+    },
+    {
+      "source": "/privacidad",
+      "destination": "/privacidad.html"
+    },
+    {
+      "source": "/producto/:path*",
+      "destination": "/product.html"
+    }
+  ],
+  "functions": {
+    "api/home.js": {
+      "includeFiles": "home.html"
+    }
+  }
 }

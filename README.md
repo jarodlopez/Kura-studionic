@@ -7,7 +7,8 @@ de Tailwind se genera estático. El navegador del cliente ya **no** compila nada
 ## Estructura
 
 ```
-index.html                 → shell HTML (carga dist/styles.css y dist/app.js)
+home.html                  → plantilla HTML de la tienda; api/home.js la sirve en "/" con los productos inyectados
+api/home.js                → inyecta HTML + datos de productos (cache CDN 60s)
 admin.html                 → panel de administración
 js/                        → código fuente (se edita aquí)
   utils.js                 → helpers compartidos
