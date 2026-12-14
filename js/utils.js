@@ -45,6 +45,33 @@ window.gaItem = (p) => ({
 window.gaItems = (list) => (list || []).map(window.gaItem);
 window.gaValue = (list) => (list || []).reduce((a, p) => a + (getPrice(p) || 0), 0);
 
+// ===== Atribución de campañas (UTM + click IDs) =====
+// Al entrar con ?utm_source=...&utm_campaign=... (o fbclid/gclid/ttclid) se guarda
+// en localStorage. Se conserva el PRIMER contacto (first touch) y el ÚLTIMO (last
+// touch); así, aunque el cliente vuelva directo días después, la orden sabe de
+// qué campaña vino. Se adjunta a las órdenes y a los eventos de /api/track.
+window.captureAttribution = () => {
+    try {
+        const q = new URLSearchParams(window.location.search);
+        const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid', 'ttclid'];
+        const found = {};
+        keys.forEach(k => { const v = q.get(k); if (v) found[k] = v.slice(0, 200); });
+        if (Object.keys(found).length === 0) return;
+        const touch = { ...found, landing: window.location.pathname, ts: new Date().toISOString() };
+        localStorage.setItem('kura_attr_last', JSON.stringify(touch));
+        if (!localStorage.getItem('kura_attr_first')) localStorage.setItem('kura_attr_first', JSON.stringify(touch));
+    } catch (e) {}
+};
+window.getAttribution = () => {
+    try {
+        const read = (k) => { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; };
+        const first = read('kura_attr_first'), last = read('kura_attr_last');
+        if (!first && !last) return null;
+        return { first, last };
+    } catch (e) { return null; }
+};
+window.captureAttribution();
+
 window.trackEvent = async (type, data = {}) => {
     try {
         await fetch('/api/track', {
@@ -52,7 +79,7 @@ window.trackEvent = async (type, data = {}) => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 type,
-                data,
+                data: { ...(window.getAttribution()?.last ? { utm_source: window.getAttribution().last.utm_source || null, utm_medium: window.getAttribution().last.utm_medium || null, utm_campaign: window.getAttribution().last.utm_campaign || null } : {}), ...data },
                 userId: window.getOrCreateUserId(),
                 sessionId: window.getOrCreateSessionId(),
             }),

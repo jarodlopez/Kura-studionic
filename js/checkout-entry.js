@@ -99,6 +99,7 @@ function CheckoutApp() {
                 seenByAdmin: false,
                 paymentToken,
                 paymentReference: null,
+                attribution: getAttribution(),
             };
             await db.collection("orders").doc(orderNum).set(order);
             trackEvent('checkout_started', { itemCount: cart.length, subtotal: cartSubtotal });

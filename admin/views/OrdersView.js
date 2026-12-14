@@ -186,6 +186,19 @@ window.OrdersView = ({ orders, filteredOrders, selectedOrder, setSelectedOrder,
                                     </div>
                                 </div>
 
+                                {selectedOrder.attribution && (() => {
+                                    const a = selectedOrder.attribution.last || selectedOrder.attribution.first || {};
+                                    const f = selectedOrder.attribution.first || {};
+                                    const label = (t) => [t.utm_source, t.utm_medium, t.utm_campaign].filter(Boolean).join(' / ') || (t.fbclid ? 'Meta Ads (fbclid)' : t.gclid ? 'Google Ads (gclid)' : t.ttclid ? 'TikTok Ads (ttclid)' : '—');
+                                    return (
+                                        <div className="mt-5 pt-4 border-t border-zinc-800 text-xs text-zinc-400 space-y-1">
+                                            <p className="text-[10px] text-zinc-500 font-bold tracking-widest">ORIGEN DE LA CAMPAÑA</p>
+                                            <p><span className="text-zinc-500">Último clic:</span> <span className="text-white">{label(a)}</span></p>
+                                            {selectedOrder.attribution.first && <p><span className="text-zinc-500">Primer clic:</span> <span className="text-white">{label(f)}</span></p>}
+                                        </div>
+                                    );
+                                })()}
+
                                 <div className="mt-5 pt-4 border-t border-zinc-800 space-y-1 text-sm">
                                     <div className="flex justify-between text-zinc-400"><span>Subtotal:</span><span>NIO {selectedOrder.subtotal}</span></div>
                                     {selectedOrder.discountAmount > 0 && (
