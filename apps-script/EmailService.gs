@@ -1,8 +1,11 @@
 // Servicio de correo de KURA STUDIO (Google Apps Script).
 //
+// IMPORTANTE: los correos salen DESDE LA CUENTA que publica este script ("Ejecutar como: Yo").
+// Para que el remitente sea el correo de la marca, publícalo con la cuenta de la marca.
+//
 // INSTALACIÓN
-// 1. Entra a script.google.com con la cuenta de Gmail desde la que quieres enviar
-//    y crea un proyecto nuevo. Pega este archivo completo en Code.gs.
+// 1. Entra a script.google.com con la cuenta de Gmail de la MARCA (la que quieres que
+//    aparezca como remitente) y crea un proyecto nuevo. Pega este archivo completo en Code.gs.
 // 2. Ajustes del proyecto (engranaje) → Propiedades del script → agrega:
 //      SECRET = una clave larga y aleatoria (la misma que pondrás en Vercel)
 // 3. Implementar → Nueva implementación → tipo "Aplicación web"
@@ -12,9 +15,17 @@
 //      EMAIL_SCRIPT_URL = la URL /exec
 //      EMAIL_SECRET     = la misma clave del paso 2
 //      OWNER_EMAIL      = el correo donde quieres recibir los avisos de órdenes
+//      EMAIL_REPLY_TO   = (opcional) correo al que llegan las respuestas de los clientes
+// 5. Comprobar el remitente: abre la URL /exec en el navegador. Debe mostrar
+//      {"ok":true,"sender":"correo-de-la-marca@gmail.com"}
 //
 // Si cambias este código, haz Implementar → Administrar implementaciones →
 // editar → Nueva versión, para que la URL siga igual.
+
+// Abrir la URL /exec en el navegador muestra desde qué cuenta se enviará (no revela el SECRET).
+function doGet() {
+  return out_({ ok: true, sender: Session.getEffectiveUser().getEmail() });
+}
 
 function doPost(e) {
   try {
@@ -31,7 +42,7 @@ function doPost(e) {
       name: 'KURA STUDIO',
       replyTo: data.replyTo || undefined,
     });
-    return out_({ ok: true });
+    return out_({ ok: true, sender: Session.getEffectiveUser().getEmail() });
   } catch (err) {
     return out_({ ok: false, error: String(err) });
   }

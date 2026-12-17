@@ -12,7 +12,7 @@
 // El envío real lo hace un Google Apps Script (gratis), ver apps-script/EmailService.gs.
 //
 // Variables de entorno en Vercel: FIREBASE_SERVICE_ACCOUNT, EMAIL_SCRIPT_URL,
-// EMAIL_SECRET, OWNER_EMAIL.
+// EMAIL_SECRET, OWNER_EMAIL (+ EMAIL_REPLY_TO opcional). El remitente es la cuenta que publica el script.
 import crypto from 'crypto';
 
 const PROJECT = 'kuranic-b1034';
@@ -246,7 +246,7 @@ async function sendViaScript({ to, subject, html }) {
     const r = await fetch(process.env.EMAIL_SCRIPT_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ secret: process.env.EMAIL_SECRET, to, subject, html }),
+        body: JSON.stringify({ secret: process.env.EMAIL_SECRET, to, subject, html, replyTo: process.env.EMAIL_REPLY_TO || undefined }),
         redirect: 'follow',
     });
     const j = await r.json().catch(() => ({}));
