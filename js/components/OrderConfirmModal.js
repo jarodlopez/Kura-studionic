@@ -33,7 +33,7 @@ window.OrderConfirmModal = ({ order, onClose }) => {
                         <div className="flex justify-between"><span>Cliente:</span><span className="text-white">{order.customer.name}</span></div>
                         <div className="flex justify-between"><span>Envío:</span><span className="text-white">{order.shippingZone}</span></div>
                         <div className="flex justify-between text-kuraRed font-bold text-sm mt-2 pt-2 border-t border-zinc-900">
-                            <span>TOTAL:</span><span>NIO {order.total}</span>
+                            <span>TOTAL:</span><span className="font-mono font-bold">C$ {order.total}</span>
                         </div>
                     </div>
 

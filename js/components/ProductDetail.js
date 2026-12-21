@@ -53,11 +53,11 @@ window.ProductDetailView = ({ selectedProduct, closeProduct, products, openProdu
                 <div className="flex items-end gap-4 mb-8">
                     {selectedProduct.discountPrice && selectedProduct.discountPrice > 0 ? (
                         <>
-                            <span className="text-4xl md:text-5xl font-mono text-kuraRed font-bold">NIO {selectedProduct.discountPrice}</span>
-                            <span className="text-xl md:text-2xl font-mono text-zinc-500 line-through mb-1">NIO {selectedProduct.price}</span>
+                            <span className="text-4xl md:text-5xl font-mono text-kuraRed font-bold">C$ {selectedProduct.discountPrice}</span>
+                            <span className="text-xl md:text-2xl font-mono font-bold text-zinc-500 line-through mb-1">C$ {selectedProduct.price}</span>
                         </>
                     ) : (
-                        <span className="text-4xl md:text-5xl font-mono text-white">NIO {selectedProduct.price}</span>
+                        <span className="text-4xl md:text-5xl font-mono font-bold text-white">C$ {selectedProduct.price}</span>
                     )}
                 </div>
 
@@ -125,7 +125,7 @@ window.ProductDetailView = ({ selectedProduct, closeProduct, products, openProdu
                             </div>
                             <div className="p-3 flex flex-col flex-1">
                                 <p className="font-bebas text-lg truncate leading-none mb-1">{item.title}</p>
-                                <p className="text-kuraRed text-xs font-bold font-mono mt-auto">NIO {getPrice(item)}</p>
+                                <p className="text-kuraRed text-xs font-bold font-mono mt-auto">C$ {getPrice(item)}</p>
                             </div>
                         </div>
                     ))}

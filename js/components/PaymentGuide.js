@@ -12,7 +12,7 @@ const KURA_WA = 'https://wa.me/50587091008';
 window.PAYMENT_STEPS = [
     {
         title: 'ARMA TU CARRITO',
-        desc: 'Elige tus prendas y tallas y agrégalas al carrito. Antes de continuar selecciona tu zona de envío (Managua NIO 100 · Departamentos NIO 165) y aplica tu código de descuento si tienes uno.',
+        desc: 'Elige tus prendas y tallas y agrégalas al carrito. Antes de continuar selecciona tu zona de envío (Managua C$ 100 · Departamentos C$ 165) y aplica tu código de descuento si tienes uno.',
     },
     {
         title: 'CONFIRMA TUS DATOS',
@@ -47,7 +47,7 @@ window.PAYMENT_FAQ = [
     },
     {
         q: '¿Cuánto cuesta el envío?',
-        a: 'Managua NIO 100 y Departamentos NIO 165. El costo del envío se suma a tu total antes de pagar y lo ves reflejado en el resumen.',
+        a: 'Managua C$ 100 y Departamentos C$ 165. El costo del envío se suma a tu total antes de pagar y lo ves reflejado en el resumen.',
     },
     {
         q: '¿Qué comprobante debo subir?',

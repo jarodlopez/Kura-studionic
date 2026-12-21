@@ -144,7 +144,7 @@ export default async function handler(req, res) {
             const { TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID } = process.env;
             if (TELEGRAM_BOT_TOKEN && TELEGRAM_CHAT_ID) {
                 const refLine = reference ? `\n🔢 Referencia: ${reference}` : '';
-                const msg = `💰 *PAGO RECIBIDO* 💰\n\n📦 Orden: *#${order.orderNumber}*\n👤 ${order.customer?.name || ''}\n💵 NIO ${order.total}${refLine}\n\n🧾 Comprobante: ${receiptUrl}\n\n_Verifica el pago en el panel._`;
+                const msg = `💰 *PAGO RECIBIDO* 💰\n\n📦 Orden: *#${order.orderNumber}*\n👤 ${order.customer?.name || ''}\n💵 C$ ${order.total}${refLine}\n\n🧾 Comprobante: ${receiptUrl}\n\n_Verifica el pago en el panel._`;
                 try {
                     await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
                         method: 'POST',

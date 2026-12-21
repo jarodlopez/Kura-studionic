@@ -95,7 +95,7 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
     // Resumen para el mensaje de WhatsApp (opcionalmente con el comprobante ya subido).
     const buildWaUrl = (receiptUrl) => {
         let m = `🛍️ Hola KURA STUDIO, quiero coordinar el pago de mi orden *${order.orderNumber}*.\n`;
-        m += `Total: NIO ${order.total}\n`;
+        m += `Total: C$ ${order.total}\n`;
         if (Array.isArray(order.items) && order.items.length) {
             m += `\nArtículos:\n`;
             order.items.forEach(i => { m += `▪️ ${i.title}${i.selectedSize ? ` (${i.selectedSize})` : ''}\n`; });
@@ -137,7 +137,7 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
                         </ol>
                         <div className="mt-3 border border-kuraRed/40 bg-kuraRed/10 rounded-lg px-3 py-2 text-center">
                             <span className="font-bebas text-2xl text-white tracking-wide">MONTO A TRANSFERIR: </span>
-                            <span className="font-bebas text-2xl text-kuraRed tracking-wide">NIO {order.total}</span>
+                            <span className="font-mono font-bold text-xl text-kuraRed">C$ {order.total}</span>
                         </div>
                     </div>
                 </div>
@@ -250,7 +250,7 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
 
                 <label className="flex items-start gap-3 cursor-pointer text-xs text-zinc-400">
                     <input type="checkbox" checked={acceptTerms} onChange={e => setAcceptTerms(e.target.checked)} className="mt-0.5 accent-kuraRed w-4 h-4 shrink-0" />
-                    <span className="leading-tight">Confirmo que realicé el pago de <strong className="text-kuraRed">NIO {order.total}</strong> y el comprobante adjunto es correcto.</span>
+                    <span className="leading-tight">Confirmo que realicé el pago de <strong className="text-kuraRed font-mono">C$ {order.total}</strong> y el comprobante adjunto es correcto.</span>
                 </label>
 
                 <button onClick={handleSubmit} disabled={!receiptFile || !acceptTerms || isUploading}

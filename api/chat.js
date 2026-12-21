@@ -116,7 +116,7 @@ function retrieveProducts(products, query, categories) {
 }
 
 function productLine(p, base) {
-    const price = (p.discountPrice && p.discountPrice > 0) ? `NIO ${p.discountPrice} (antes ${p.price})` : `NIO ${p.price}`;
+    const price = (p.discountPrice && p.discountPrice > 0) ? `C$ ${p.discountPrice} (antes ${p.price})` : `C$ ${p.price}`;
     const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes.join(',') : 's/d';
     let soldOut = '';
     if (p.stockBySizes && typeof p.stockBySizes === 'object') {
@@ -160,7 +160,7 @@ BREVEDAD:
 - Mostrá máximo 2-3 opciones relevantes, cada una con su link. No repitas lo ya dicho. Terminá con una pregunta o una CTA suave (nunca ambas a la vez).
 
 INFORMACIÓN DE COMPRA:
-- Envíos: Managua NIO 100, Departamentos NIO 165. Entregas en 24 a 72 horas.
+- Envíos: Managua C$ 100, Departamentos C$ 165. Entregas en 24 a 72 horas.
 - Cómo comprar: agregás al carrito → checkout (nombre, teléfono, dirección) → confirmás el pedido.
 - Cómo pagar: por transferencia. Al confirmar, en la misma página elegís el banco, transferís el monto exacto y subís el comprobante (imagen); o seguís por WhatsApp para que un agente te ayude a finalizar y validar el pago.`;
 }

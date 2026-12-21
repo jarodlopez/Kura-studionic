@@ -237,7 +237,7 @@ window.WhatsAppFab = ({ product, selectedSize }) => {
             '',
             `*${product.title}*`,
             selectedSize ? `Talla: ${selectedSize}` : null,
-            `Precio: NIO ${getPrice(product)}`,
+            `Precio: C$ ${getPrice(product)}`,
             `${window.location.origin}/producto/${product.id}`,
         ].filter(l => l !== null)
         : ['Hola KURA STUDIO 👋 Quiero más información sobre sus productos.'];

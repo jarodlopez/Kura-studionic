@@ -121,8 +121,8 @@ const productCard = (p) => `
   <div class="p-4 flex flex-col flex-1">
     <h2 class="text-xl md:text-2xl font-bebas tracking-wide leading-tight mb-1">${h(p.title)}</h2>
     ${p.discountPrice && p.discountPrice > 0
-        ? `<div class="flex flex-col mt-auto pt-2"><p class="text-zinc-500 line-through text-xs font-mono">NIO ${h(p.price)}</p><p class="text-kuraRed font-bold font-mono text-sm">NIO ${h(p.discountPrice)}</p></div>`
-        : `<p class="text-kuraRed font-bold font-mono text-sm mt-auto pt-2">NIO ${h(p.price)}</p>`}
+        ? `<div class="flex flex-col mt-auto pt-2"><p class="text-zinc-500 line-through text-xs font-mono">C$ ${h(p.price)}</p><p class="text-kuraRed font-bold font-mono text-sm">C$ ${h(p.discountPrice)}</p></div>`
+        : `<p class="text-kuraRed font-bold font-mono text-sm mt-auto pt-2">C$ ${h(p.price)}</p>`}
   </div>
 </a>`;
 

@@ -13,11 +13,11 @@ const ProductCard = ({ product, openProduct }) => (
             <h2 className="text-xl md:text-2xl font-bebas tracking-wide leading-tight mb-1">{product.title}</h2>
             {product.discountPrice && product.discountPrice > 0 ? (
                 <div className="flex flex-col mt-auto pt-2">
-                    <p className="text-zinc-500 line-through text-xs font-mono">NIO {product.price}</p>
-                    <p className="text-kuraRed font-bold font-mono text-sm">NIO {product.discountPrice}</p>
+                    <p className="text-zinc-500 line-through text-xs font-mono">C$ {product.price}</p>
+                    <p className="text-kuraRed font-bold font-mono text-sm">C$ {product.discountPrice}</p>
                 </div>
             ) : (
-                <p className="text-kuraRed font-bold font-mono text-sm mt-auto pt-2">NIO {product.price}</p>
+                <p className="text-kuraRed font-bold font-mono text-sm mt-auto pt-2">C$ {product.price}</p>
             )}
         </div>
     </div>
