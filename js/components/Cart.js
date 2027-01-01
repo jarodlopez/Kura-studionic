@@ -11,6 +11,8 @@ window.MiniCart = ({
         if (isCartOpen && cart.length > 0) gaEvent('view_cart', { currency: GA_CURRENCY, value: gaValue(cart), items: gaItems(cart) });
     }, [isCartOpen]);
 
+    const [showCoupon, setShowCoupon] = React.useState(false);
+
     if (!isCartOpen) return null;
 
     const handleGoToCheckout = () => {
@@ -34,7 +36,7 @@ window.MiniCart = ({
                 </div>
 
                 {pendingOrder && (
-                    <a href="/checkout" className="block shrink-0 bg-kuraRed/10 border-b border-kuraRed/40 px-5 py-3 hover:bg-kuraRed/20 transition-colors">
+                    <a href="/checkout?orden=pendiente" className="block shrink-0 bg-kuraRed/10 border-b border-kuraRed/40 px-5 py-3 hover:bg-kuraRed/20 transition-colors">
                         <div className="flex items-center gap-3">
                             <span className="w-2 h-2 bg-kuraRed rounded-full shrink-0 animate-pulse"></span>
                             <div className="flex-1 overflow-hidden">
@@ -76,34 +78,6 @@ window.MiniCart = ({
                                 ))}
                             </div>
 
-                            {/* Discount code */}
-                            <div className="border border-zinc-800 p-4 bg-zinc-950 rounded-xl">
-                                <p className="text-[10px] text-zinc-500 mb-3 font-bold uppercase tracking-widest">CÓDIGO DE DESCUENTO</p>
-                                {appliedDiscount ? (
-                                    <div className="flex items-center justify-between bg-kuraRed/10 border border-kuraRed p-3 rounded-lg">
-                                        <div>
-                                            <span className="text-kuraRed font-bebas text-xl">{appliedDiscount.code}</span>
-                                            <span className="text-green-400 text-xs font-mono ml-3">
-                                                {appliedDiscount.type === 'percent' ? `${appliedDiscount.value}% OFF` : `C$ ${appliedDiscount.value} OFF`}
-                                            </span>
-                                        </div>
-                                        <button type="button" onClick={removeDiscount} className="text-zinc-500 hover:text-white text-xs font-bold">✕ QUITAR</button>
-                                    </div>
-                                ) : (
-                                    <div className="flex gap-2">
-                                        <input
-                                            type="text"
-                                            placeholder="INGRESA TU CÓDIGO"
-                                            value={discountInput}
-                                            onChange={e => setDiscountInput(e.target.value.toUpperCase())}
-                                            className="flex-1 bg-black border border-zinc-800 p-3 text-white text-sm outline-none focus:border-kuraRed transition-colors font-mono tracking-widest rounded-lg"
-                                        />
-                                        <button type="button" onClick={applyDiscount} className="px-4 bg-zinc-800 hover:bg-kuraRed hover:text-black text-white text-xs font-bold transition-colors border border-zinc-700 whitespace-nowrap rounded-lg">APLICAR</button>
-                                    </div>
-                                )}
-                                {discountError && <p className="text-red-500 text-xs mt-2 font-mono">{discountError}</p>}
-                            </div>
-
                             {/* Aviso de tiempo de entrega */}
                             <div className="flex items-center gap-3 border border-kuraRed/40 bg-kuraRed/5 rounded-xl p-3">
                                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="text-kuraRed shrink-0">
@@ -140,24 +114,63 @@ window.MiniCart = ({
                                         <span className="font-mono">- C$ {discountAmount}</span>
                                     </div>
                                 )}
-                                <div className="flex justify-between mb-2 text-zinc-400"><span>ENVÍO</span><span className="font-mono">C$ {currentShippingCost}</span></div>
-                                <div className="flex justify-between pt-3 border-t border-zinc-800 items-end mt-2">
-                                    <span className="font-bebas text-lg text-white">TOTAL</span>
-                                    <span className="font-mono font-bold text-2xl text-kuraRed leading-none">C$ {cartTotal}</span>
-                                </div>
+                                <div className="flex justify-between text-zinc-400"><span>ENVÍO</span><span className="font-mono">C$ {currentShippingCost}</span></div>
                             </div>
+
+                            {/* Código de descuento: colapsado para no frenar a quien no tiene uno */}
+                            {!showCoupon && !appliedDiscount ? (
+                                <button type="button" onClick={() => setShowCoupon(true)} className="self-start py-2 text-xs text-zinc-400 hover:text-white underline underline-offset-4 transition-colors">
+                                    ¿Tienes un código de descuento?
+                                </button>
+                            ) : (
+                            <div className="border border-zinc-800 p-4 bg-zinc-950 rounded-xl">
+                                {appliedDiscount ? (
+                                    <div className="flex items-center justify-between bg-kuraRed/10 border border-kuraRed p-3 rounded-lg">
+                                        <div>
+                                            <span className="text-kuraRed font-bebas text-xl">{appliedDiscount.code}</span>
+                                            <span className="text-green-400 text-xs font-mono ml-3">
+                                                {appliedDiscount.type === 'percent' ? `${appliedDiscount.value}% OFF` : `C$ ${appliedDiscount.value} OFF`}
+                                            </span>
+                                        </div>
+                                        <button type="button" onClick={removeDiscount} className="text-zinc-500 hover:text-white text-xs font-bold">✕ QUITAR</button>
+                                    </div>
+                                ) : (
+                                    <div className="flex gap-2">
+                                        <input
+                                            type="text"
+                                            placeholder="INGRESA TU CÓDIGO"
+                                            value={discountInput}
+                                            onChange={e => setDiscountInput(e.target.value.toUpperCase())}
+                                            className="flex-1 bg-black border border-zinc-800 p-3 text-white text-sm outline-none focus:border-kuraRed transition-colors font-mono tracking-widest rounded-lg"
+                                        />
+                                        <button type="button" onClick={applyDiscount} className="px-4 bg-zinc-800 hover:bg-kuraRed hover:text-black text-white text-xs font-bold transition-colors border border-zinc-700 whitespace-nowrap rounded-lg">APLICAR</button>
+                                    </div>
+                                )}
+                                {discountError && <p className="text-red-500 text-xs mt-2 font-mono">{discountError}</p>}
+                            </div>
+                            )}
 
                             {/* Guía del proceso de pago */}
                             <PaymentGuide variant="inline" />
-
-                            {/* Go to checkout */}
-                            <button onClick={handleGoToCheckout} className="brutalist-btn w-full py-4 text-xl flex items-center justify-center gap-3">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-                                PROCEDER AL CHECKOUT
-                            </button>
                         </div>
                     )}
                 </div>
+
+                {/* Total y checkout siempre visibles, sin importar cuántas prendas haya */}
+                {cart.length > 0 && (
+                    <div className="shrink-0 border-t border-zinc-800 bg-black px-5 pt-4 space-y-3" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
+                        <div className="flex justify-between items-end">
+                            <span className="font-bebas text-lg text-white leading-none">TOTAL CON ENVÍO</span>
+                            <span className="font-mono font-bold text-2xl text-kuraRed leading-none">C$ {cartTotal}</span>
+                        </div>
+                        <button onClick={handleGoToCheckout} className="brutalist-btn w-full py-4 text-xl flex items-center justify-center">
+                            PROCEDER AL CHECKOUT
+                        </button>
+                        <button type="button" onClick={() => setIsCartOpen(false)} className="block w-full py-1 text-xs font-bold tracking-widest text-zinc-400 hover:text-white transition-colors">
+                            SEGUIR COMPRANDO
+                        </button>
+                    </div>
+                )}
             </div>
         </div>
     );

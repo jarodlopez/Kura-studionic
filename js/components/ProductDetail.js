@@ -15,7 +15,7 @@ window.SizeModal = ({ isSizeModalOpen, setIsSizeModalOpen, storeConfig }) => {
     );
 };
 
-window.ProductDetailView = ({ selectedProduct, closeProduct, products, openProduct, setIsSizeModalOpen, addToCart, selectedSize, setSelectedSize, mainImageIndex, setMainImageIndex, storeConfig }) => (
+window.ProductDetailView = ({ selectedProduct, closeProduct, products, openProduct, setIsSizeModalOpen, addToCart, buyNow, selectedSize, setSelectedSize, mainImageIndex, setMainImageIndex, storeConfig }) => (
     <div className="animate-slideUp pb-32 md:pb-20 p-4 md:p-8">
 
         {/* BREADCRUMB */}
@@ -102,9 +102,14 @@ window.ProductDetailView = ({ selectedProduct, closeProduct, products, openProdu
                     </div>
                 )}
 
-                <button onClick={() => addToCart(selectedProduct)} className="brutalist-btn w-full py-4 text-2xl font-bebas flex justify-center items-center gap-3 mt-auto">
-                    <span>＋</span> AÑADIR AL CARRITO
-                </button>
+                <div className="mt-auto space-y-3">
+                    <button onClick={() => buyNow(selectedProduct)} className="brutalist-btn w-full py-4 text-2xl font-bebas flex justify-center items-center">
+                        COMPRAR AHORA
+                    </button>
+                    <button onClick={() => addToCart(selectedProduct)} className="brutalist-btn-outline w-full py-4 text-2xl font-bebas flex justify-center items-center gap-3">
+                        <span>＋</span> AÑADIR AL CARRITO
+                    </button>
+                </div>
             </div>
         </div>
 

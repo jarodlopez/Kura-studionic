@@ -17,7 +17,6 @@ function KuraProduct() {
     const [selectedSize, setSelectedSize] = useState('');
     const [mainImageIndex, setMainImageIndex] = useState(0);
     const [isSizeModalOpen, setIsSizeModalOpen] = useState(false);
-    const [toastMsg, setToastMsg] = useState('');
     const [isCartOpen, setIsCartOpen] = useState(false);
 
     const [cart, setCart] = useState(() => { try { return JSON.parse(localStorage.getItem('kura_cart')) || []; } catch { return []; } });
@@ -120,14 +119,38 @@ function KuraProduct() {
         </div>
     );
 
-    const addToCart = (prod) => {
-        if (!selectedSize && prod.sizes?.length > 0) return alert('SELECCIONA UNA TALLA PARA CONTINUAR');
+    const needsSize = (prod) => {
+        if (selectedSize || !(prod.sizes?.length > 0)) return false;
+        alert('SELECCIONA UNA TALLA PARA CONTINUAR');
+        return true;
+    };
+
+    // Agrega la prenda y devuelve el carrito actualizado.
+    const pushToCart = (prod) => {
         const sizeToSave = selectedSize || 'ÚNICA';
-        setCart([...cart, { ...prod, selectedSize: sizeToSave, cartId: Date.now() }]);
-        setToastMsg(`AGREGADO: ${prod.title}`);
-        setTimeout(() => setToastMsg(''), 3000);
+        const next = [...cart, { ...prod, selectedSize: sizeToSave, cartId: Date.now() }];
+        setCart(next);
         trackEvent('add_to_cart', { productId: prod.id, productTitle: prod.title, price: getPrice(prod) });
         gaEvent('add_to_cart', { currency: GA_CURRENCY, value: getPrice(prod), items: gaItems([{ ...prod, selectedSize: sizeToSave }]) });
+        return next;
+    };
+
+    const addToCart = (prod) => {
+        if (needsSize(prod)) return;
+        pushToCart(prod);
+        setIsCartOpen(true);
+    };
+
+    // Va directo al checkout. Si esa prenda y talla ya están en el carrito, no la duplica.
+    const buyNow = (prod) => {
+        if (needsSize(prod)) return;
+        const size = selectedSize || 'ÚNICA';
+        const alreadyIn = cart.some(i => i.id === prod.id && i.selectedSize === size);
+        const next = alreadyIn ? cart : pushToCart(prod);
+        // Se guarda aquí porque la página navega antes de que corra el efecto que persiste el carrito.
+        localStorage.setItem('kura_cart', JSON.stringify(next));
+        localStorage.setItem('kura_checkout_meta', JSON.stringify({ shippingZone, appliedDiscount }));
+        window.location.href = '/checkout';
     };
 
     const openProduct = (p) => { window.location.href = `/producto/${p.id}`; };
@@ -135,8 +158,6 @@ function KuraProduct() {
 
     return (
         <div className="min-h-screen relative flex flex-col text-sm bg-black">
-            <Toast message={toastMsg} isVisible={!!toastMsg} />
-
             <div className="marquee-container font-bebas text-lg tracking-[0.2em] z-50">
                 <div className="marquee-content animate-marquee">REAL DROP FOR REAL FANS // ENTREGAS DE 24 a 72 HORAS // REAL DROP FOR REAL FANS // ENTREGAS DE 24 a 72 HORAS // REAL DROP FOR REAL FANS //</div>
             </div>
@@ -166,6 +187,7 @@ function KuraProduct() {
                     products={allProducts}
                     openProduct={openProduct}
                     addToCart={addToCart}
+                    buyNow={buyNow}
                     selectedSize={selectedSize}
                     setSelectedSize={setSelectedSize}
                     mainImageIndex={mainImageIndex}

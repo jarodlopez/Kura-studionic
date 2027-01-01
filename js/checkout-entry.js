@@ -1,5 +1,5 @@
 // Globals disponibles desde checkout.html: React, ReactDOM, db, firebase, IMGBB_API_KEY
-// Utils: getPrice, optimizeImg, trackEvent, Toast, compressImage, uploadToImgBB, SmoothImage
+// Utils: getPrice, optimizeImg, trackEvent, compressImage, uploadToImgBB, SmoothImage
 // Componente: PaymentModule (js/components/PaymentModule.js)
 
 const PENDING_KEY = 'kura_pending_order';
@@ -38,12 +38,22 @@ function CheckoutApp() {
     const [paid, setPaid] = useState(false);
     const [paidInfo, setPaidInfo] = useState(null); // { receiptUrl, reference } del comprobante recién enviado
 
-    // GA4: begin_checkout al entrar a la página con carrito (y sin orden pendiente)
+    // Con una orden sin pagar Y un carrito nuevo, el cliente elige con cuál seguir
+    // (salvo que venga del aviso "continuar pago" del carrito: ?orden=pendiente).
+    const [mustChoose, setMustChoose] = useState(() =>
+        !!activeOrder && cart.length > 0 && new URLSearchParams(window.location.search).get('orden') !== 'pendiente');
+    // La orden anterior sigue en caché hasta que se confirme la nueva, por si se arrepiente.
+    const startNewOrder = () => { setActiveOrder(null); setMustChoose(false); window.scrollTo(0, 0); };
+    const resumeOrder = () => { setMustChoose(false); window.scrollTo(0, 0); };
+
+    // GA4: begin_checkout una sola vez, cuando el cliente llega al formulario con su carrito
+    const checkoutTracked = React.useRef(false);
     useEffect(() => {
-        if (cart.length > 0 && !activeOrder) {
+        if (cart.length > 0 && !activeOrder && !checkoutTracked.current) {
+            checkoutTracked.current = true;
             gaEvent('begin_checkout', { currency: GA_CURRENCY, value: gaValue(cart), coupon: meta.appliedDiscount?.code || undefined, items: gaItems(cart) });
         }
-    }, []);
+    }, [activeOrder]);
 
     useEffect(() => {
         db.collection("discountCodes").get().then(snap => {
@@ -167,7 +177,6 @@ function CheckoutApp() {
             }
         }
         localStorage.removeItem(PENDING_KEY);
-        setActiveOrder(null);
         window.location.href = '/';
     };
 
@@ -235,6 +244,38 @@ function CheckoutApp() {
                         <a href="/" className="block w-full py-3 text-xs font-bold tracking-widest text-zinc-500 hover:text-white transition-colors border border-zinc-800 hover:border-zinc-600 rounded-xl text-center">
                             VOLVER A LA TIENDA
                         </a>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    // --- Orden sin pagar + carrito nuevo: elegir ---
+    if (mustChoose) {
+        const pendingTitles = (activeOrder.items || []).map(i => i.title).join(', ');
+        const cartTitles = cart.map(i => i.title).join(', ');
+        return (
+            <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-4">
+                <div className="w-full max-w-md space-y-4">
+                    <div className="text-center mb-6">
+                        <h1 className="font-bebas text-3xl tracking-widest leading-tight">¿QUÉ QUIERES PAGAR?</h1>
+                        <p className="text-zinc-400 text-sm mt-2">Tienes una orden anterior sin pagar. Si la pagas primero, tu carrito nuevo se queda guardado.</p>
+                    </div>
+                    <div className="border border-kuraRed bg-zinc-950 rounded-2xl p-5 space-y-4">
+                        <div>
+                            <p className="font-bold text-sm">Tu carrito nuevo</p>
+                            <p className="text-zinc-400 text-xs mt-1 line-clamp-2">{cartTitles}</p>
+                            <p className="text-kuraRed font-mono font-bold mt-2">C$ {cartTotal} <span className="text-zinc-400 text-xs font-normal">con envío</span></p>
+                        </div>
+                        <button type="button" onClick={startNewOrder} className="brutalist-btn w-full py-4 text-xl">COMPRAR LO NUEVO</button>
+                    </div>
+                    <div className="border border-zinc-800 bg-zinc-950 rounded-2xl p-5 space-y-4">
+                        <div>
+                            <p className="font-bold text-sm">Orden {activeOrder.orderNumber}</p>
+                            <p className="text-zinc-400 text-xs mt-1 line-clamp-2">{pendingTitles}</p>
+                            <p className="font-mono font-bold mt-2">C$ {activeOrder.total} <span className="text-zinc-400 text-xs font-normal">con envío</span></p>
+                        </div>
+                        <button type="button" onClick={resumeOrder} className="brutalist-btn-outline w-full py-4 text-xl">PAGAR ESTA ORDEN</button>
                     </div>
                 </div>
             </div>
