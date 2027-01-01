@@ -227,7 +227,7 @@ function CheckoutApp() {
                     }
                     @keyframes kuraCheckDraw { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
                 `}</style>
-                <div className="w-full max-w-md border border-zinc-800 bg-black rounded-2xl overflow-hidden">
+                <div className="w-full max-w-md border border-zinc-700 bg-black rounded-2xl overflow-hidden">
                     <div className="p-8 space-y-6 text-center">
                         <img src="/logo-kura.png" alt="KURA STUDIO" width="64" height="58" className="h-14 w-auto mx-auto select-none" draggable={false} />
                         <div className="mx-auto flex items-center justify-center rounded-full"
@@ -240,7 +240,7 @@ function CheckoutApp() {
                             <h2 className="font-bebas text-3xl text-white tracking-widest leading-tight">PAGO EN VALIDACIÓN</h2>
                             <p className="font-bebas text-2xl text-kuraRed mt-1">{o.orderNumber}</p>
                         </div>
-                        <p className="text-zinc-400 text-sm leading-relaxed">
+                        <p className="text-zinc-300 text-sm leading-relaxed">
                             Recibimos tu comprobante. Estamos validando tu pago; en las próximas 24 horas te contactaremos por WhatsApp para coordinar la entrega. 🖤
                         </p>
                         <a href={buildPaidWaUrl()} target="_blank" rel="noopener noreferrer"
@@ -250,7 +250,7 @@ function CheckoutApp() {
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="#000"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                             ENVIAR COMPROBANTE POR WHATSAPP
                         </a>
-                        <a href="/" className="block w-full py-3 text-xs font-bold tracking-widest text-zinc-500 hover:text-white transition-colors border border-zinc-800 hover:border-zinc-600 rounded-xl text-center">
+                        <a href="/" className="block w-full py-3 text-xs font-bold tracking-widest text-zinc-300 hover:text-white transition-colors border border-zinc-700 hover:border-zinc-600 rounded-xl text-center">
                             VOLVER A LA TIENDA
                         </a>
                     </div>
@@ -268,21 +268,21 @@ function CheckoutApp() {
                 <div className="w-full max-w-md space-y-4">
                     <div className="text-center mb-6">
                         <h1 className="font-bebas text-3xl tracking-widest leading-tight">¿QUÉ QUIERES PAGAR?</h1>
-                        <p className="text-zinc-400 text-sm mt-2">Tienes una orden anterior sin pagar. Si la pagas primero, tu carrito nuevo se queda guardado.</p>
+                        <p className="text-zinc-300 text-sm mt-2">Tienes una orden anterior sin pagar. Si la pagas primero, tu carrito nuevo se queda guardado.</p>
                     </div>
                     <div className="border border-kuraRed bg-zinc-950 rounded-2xl p-5 space-y-4">
                         <div>
                             <p className="font-bold text-sm">Tu carrito nuevo</p>
-                            <p className="text-zinc-400 text-xs mt-1 line-clamp-2">{cartTitles}</p>
-                            <p className="text-kuraRed font-mono font-bold mt-2">C$ {cartTotal} <span className="text-zinc-400 text-xs font-normal">{shippingZone ? 'con envío' : 'sin envío'}</span></p>
+                            <p className="text-zinc-300 text-xs mt-1 line-clamp-2">{cartTitles}</p>
+                            <p className="text-kuraRed font-mono font-bold mt-2">C$ {cartTotal} <span className="text-zinc-300 text-xs font-normal">{shippingZone ? 'con envío' : 'sin envío'}</span></p>
                         </div>
                         <button type="button" onClick={startNewOrder} className="brutalist-btn w-full py-4 text-xl">COMPRAR LO NUEVO</button>
                     </div>
-                    <div className="border border-zinc-800 bg-zinc-950 rounded-2xl p-5 space-y-4">
+                    <div className="border border-zinc-700 bg-zinc-950 rounded-2xl p-5 space-y-4">
                         <div>
                             <p className="font-bold text-sm">Orden {activeOrder.orderNumber}</p>
-                            <p className="text-zinc-400 text-xs mt-1 line-clamp-2">{pendingTitles}</p>
-                            <p className="font-mono font-bold mt-2">C$ {activeOrder.total} <span className="text-zinc-400 text-xs font-normal">con envío</span></p>
+                            <p className="text-zinc-300 text-xs mt-1 line-clamp-2">{pendingTitles}</p>
+                            <p className="font-mono font-bold mt-2">C$ {activeOrder.total} <span className="text-zinc-300 text-xs font-normal">con envío</span></p>
                         </div>
                         <button type="button" onClick={resumeOrder} className="brutalist-btn-outline w-full py-4 text-xl">PAGAR ESTA ORDEN</button>
                     </div>
@@ -296,7 +296,7 @@ function CheckoutApp() {
         return (
             <div className="min-h-screen bg-black text-white">
                 <header className="px-4 py-4 flex items-center justify-center border-b border-zinc-900 bg-black/95 backdrop-blur-md sticky top-0 z-40">
-                    <span className="text-zinc-600 text-xs font-mono mr-2">🔒</span>
+                    <span className="text-zinc-400 text-xs font-mono mr-2">🔒</span>
                     <h1 className="font-bebas text-2xl tracking-widest">PAGO SEGURO — KURA STUDIO</h1>
                 </header>
                 <div className="p-4 pb-12">
@@ -317,8 +317,8 @@ function CheckoutApp() {
         return (
             <div className="min-h-screen bg-black flex flex-col items-center justify-center gap-6 p-8">
                 <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="text-zinc-700"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
-                <h1 className="font-bebas text-4xl text-zinc-600">CARRITO VACÍO</h1>
-                <p className="text-zinc-500 text-sm">No hay artículos para pagar.</p>
+                <h1 className="font-bebas text-4xl text-zinc-400">CARRITO VACÍO</h1>
+                <p className="text-zinc-300 text-sm">No hay artículos para pagar.</p>
                 <a href="/" className="brutalist-btn px-10 py-4 text-xl">← VOLVER A LA TIENDA</a>
             </div>
         );
@@ -328,7 +328,7 @@ function CheckoutApp() {
     return (
         <div className="min-h-screen bg-black text-white">
             <header className="px-4 md:px-8 py-4 flex justify-between items-center border-b border-zinc-900 bg-black/95 backdrop-blur-md sticky top-0 z-40">
-                <a href="/" className="flex items-center gap-2 text-zinc-400 hover:text-white transition-colors text-sm font-bold tracking-widest">
+                <a href="/" className="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors text-sm font-bold tracking-widest">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                     TIENDA
                 </a>
@@ -343,23 +343,23 @@ function CheckoutApp() {
                     <div className="md:sticky md:top-24">
                         {/* En móvil el resumen va en una línea desplegable para que el formulario quede a la vista */}
                         <button type="button" onClick={() => setShowSummary(!showSummary)} aria-expanded={showSummary}
-                            className="md:hidden w-full flex items-center justify-between gap-3 border border-zinc-800 bg-zinc-950 rounded-xl px-4 py-3 text-left">
+                            className="md:hidden w-full flex items-center justify-between gap-3 border border-zinc-700 bg-zinc-950 rounded-xl px-4 py-3 text-left">
                             <span className="text-sm text-zinc-300">{showSummary ? 'Ocultar' : 'Ver'} resumen ({cart.length} {cart.length === 1 ? 'prenda' : 'prendas'}) {showSummary ? '▴' : '▾'}</span>
                             <span className="font-mono font-bold text-kuraRed whitespace-nowrap">C$ {cartTotal}</span>
                         </button>
                         <div className={`${showSummary ? 'block mt-4' : 'hidden'} md:block md:mt-0 space-y-4`}>
-                        <h2 className="hidden md:block font-bebas text-xl text-zinc-500 tracking-widest border-b border-zinc-800 pb-3">RESUMEN DEL PEDIDO</h2>
+                        <h2 className="hidden md:block font-bebas text-xl text-zinc-300 tracking-widest border-b border-zinc-700 pb-3">RESUMEN DEL PEDIDO</h2>
                         <div className="space-y-3">
                             {cart.map(item => (
-                                <div key={item.cartId} className="flex gap-3 border border-zinc-800 p-3 bg-zinc-950 rounded-xl">
+                                <div key={item.cartId} className="flex gap-3 border border-zinc-700 p-3 bg-zinc-950 rounded-xl">
                                     <img src={optimizeImg(item.images?.[0], 120)} onError={(e) => { if (item.images?.[0] && e.target.src !== item.images[0]) e.target.src = item.images[0]; }} className="w-14 h-16 object-cover border border-zinc-900 shrink-0 rounded-lg" decoding="async" draggable={false} alt={item.title} />
                                     <div className="flex-1 overflow-hidden">
                                         <p className="font-bebas text-lg leading-none text-zinc-100 line-clamp-2">{item.title}</p>
-                                        <p className="text-xs text-zinc-500 mt-1 font-bold">TALLA: {item.selectedSize}</p>
+                                        <p className="text-xs text-zinc-300 mt-1 font-bold">TALLA: {item.selectedSize}</p>
                                         {item.discountPrice && item.discountPrice > 0 ? (
                                             <div className="mt-1 flex items-center gap-2">
                                                 <span className="text-kuraRed text-sm font-mono font-bold">C$ {item.discountPrice}</span>
-                                                <span className="text-zinc-600 text-[10px] font-mono line-through">C$ {item.price}</span>
+                                                <span className="text-zinc-400 text-xs font-mono line-through">C$ {item.price}</span>
                                             </div>
                                         ) : (
                                             <p className="text-kuraRed text-sm mt-1 font-mono font-bold">C$ {item.price}</p>
@@ -370,8 +370,8 @@ function CheckoutApp() {
                         </div>
 
                         {/* Descuento */}
-                        <div className="border border-zinc-800 p-4 bg-zinc-950 rounded-xl">
-                            <p className="text-[10px] text-zinc-500 mb-3 font-bold uppercase tracking-widest">CÓDIGO DE DESCUENTO</p>
+                        <div className="border border-zinc-700 p-4 bg-zinc-950 rounded-xl">
+                            <p className="text-xs text-zinc-300 mb-3 font-bold uppercase tracking-widest">CÓDIGO DE DESCUENTO</p>
                             {appliedDiscount ? (
                                 <div className="flex items-center justify-between bg-kuraRed/10 border border-kuraRed p-3 rounded-lg">
                                     <div>
@@ -380,15 +380,15 @@ function CheckoutApp() {
                                             {appliedDiscount.type === 'percent' ? `${appliedDiscount.value}% OFF` : `C$ ${appliedDiscount.value} OFF`}
                                         </span>
                                     </div>
-                                    <button type="button" onClick={removeDiscount} className="text-zinc-500 hover:text-white text-xs font-bold">✕ QUITAR</button>
+                                    <button type="button" onClick={removeDiscount} className="text-zinc-300 hover:text-white text-xs font-bold">✕ QUITAR</button>
                                 </div>
                             ) : (
                                 <div className="flex gap-2">
-                                    <input type="text" placeholder="INGRESA TU CÓDIGO" value={discountInput} onChange={e => setDiscountInput(e.target.value.toUpperCase())} className="flex-1 bg-black border border-zinc-800 p-3 text-white text-sm outline-none focus:border-kuraRed transition-colors font-mono tracking-widest rounded-lg" />
+                                    <input type="text" placeholder="INGRESA TU CÓDIGO" value={discountInput} onChange={e => setDiscountInput(e.target.value.toUpperCase())} className="flex-1 bg-black border border-zinc-500 p-3 text-white text-base placeholder:text-zinc-400 outline-none focus:border-kuraRed transition-colors font-mono tracking-widest rounded-lg" />
                                     <button type="button" onClick={applyDiscount} className="px-4 bg-zinc-800 hover:bg-kuraRed hover:text-black text-white text-xs font-bold transition-colors border border-zinc-700 whitespace-nowrap rounded-lg">APLICAR</button>
                                 </div>
                             )}
-                            {discountError && <p className="text-red-500 text-xs mt-2 font-mono">{discountError}</p>}
+                            {discountError && <p className="text-red-400 text-sm mt-2 font-mono">{discountError}</p>}
                         </div>
 
                         {/* Aviso de tiempo de entrega */}
@@ -401,20 +401,20 @@ function CheckoutApp() {
                             </svg>
                             <div className="flex-1 min-w-0">
                                 <p className="font-bebas text-base tracking-widest text-white leading-none">ENTREGAS EN 24–72 HORAS</p>
-                                <p className="text-[10px] text-zinc-400 mt-1 font-mono uppercase tracking-widest">A TODA NICARAGUA · TRAS VERIFICAR PAGO</p>
+                                <p className="text-xs text-zinc-300 mt-1 font-mono uppercase tracking-tight">A TODA NICARAGUA · TRAS VERIFICAR PAGO</p>
                             </div>
                         </div>
 
                         {/* Total */}
-                        <div className="bg-zinc-950 border border-zinc-800 p-4 font-mono text-sm rounded-xl">
-                            <div className="flex justify-between mb-2 text-zinc-400"><span>SUBTOTAL</span><span className="font-mono">C$ {cartSubtotal}</span></div>
+                        <div className="bg-zinc-950 border border-zinc-700 p-4 font-mono text-sm rounded-xl">
+                            <div className="flex justify-between mb-2 text-zinc-300"><span>SUBTOTAL</span><span className="font-mono">C$ {cartSubtotal}</span></div>
                             {discountAmount > 0 && (
                                 <div className="flex justify-between mb-2 text-green-400 font-bold">
                                     <span>DESCUENTO ({appliedDiscount.code})</span><span className="font-mono">- C$ {discountAmount}</span>
                                 </div>
                             )}
-                            <div className="flex justify-between mb-2 text-zinc-400"><span>ENVÍO{shippingZone ? ` (${shippingZone === 'managua' ? 'Managua' : 'Departamentos'})` : ''}</span><span className="font-mono">{shippingZone ? `C$ ${currentShippingCost}` : 'Elige tu zona'}</span></div>
-                            <div className="flex justify-between pt-3 border-t border-zinc-800 items-end mt-2">
+                            <div className="flex justify-between mb-2 text-zinc-300"><span>ENVÍO{shippingZone ? ` (${shippingZone === 'managua' ? 'Managua' : 'Departamentos'})` : ''}</span><span className="font-mono">{shippingZone ? `C$ ${currentShippingCost}` : 'Elige tu zona'}</span></div>
+                            <div className="flex justify-between pt-3 border-t border-zinc-700 items-end mt-2">
                                 <span className="font-bebas text-lg text-white">TOTAL</span>
                                 <span className="font-mono font-bold text-2xl text-kuraRed leading-none">C$ {cartTotal}</span>
                             </div>
@@ -424,32 +424,32 @@ function CheckoutApp() {
 
                     {/* Datos de entrega */}
                     <form onSubmit={handleSubmit} className="space-y-4">
-                        <h2 className="font-bebas text-xl text-zinc-500 tracking-widest border-b border-zinc-800 pb-3">DATOS DE ENTREGA</h2>
+                        <h2 className="font-bebas text-xl text-zinc-300 tracking-widest border-b border-zinc-700 pb-3">DATOS DE ENTREGA</h2>
                         <input required type="text" placeholder="NOMBRE COMPLETO"
                             value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value.toUpperCase() })}
-                            className="w-full bg-black border border-zinc-800 p-3 text-white outline-none focus:border-kuraRed transition-colors rounded-xl" />
+                            className="w-full bg-black border border-zinc-500 p-3 text-white placeholder:text-zinc-400 outline-none focus:border-kuraRed transition-colors rounded-xl" />
                         <input required type="tel" placeholder="TELÉFONO (Ej: 8888 8888)"
                             value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })}
-                            className="w-full bg-black border border-zinc-800 p-3 text-white outline-none focus:border-kuraRed transition-colors rounded-xl" />
+                            className="w-full bg-black border border-zinc-500 p-3 text-white placeholder:text-zinc-400 outline-none focus:border-kuraRed transition-colors rounded-xl" />
                         <input type="email" placeholder="EMAIL (OPCIONAL, PARA RECIBIR TU CONFIRMACIÓN)" autoComplete="email"
                             value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value.trim().toLowerCase() })}
-                            className="w-full bg-black border border-zinc-800 p-3 text-white outline-none focus:border-kuraRed transition-colors rounded-xl" />
+                            className="w-full bg-black border border-zinc-500 p-3 text-white placeholder:text-zinc-400 outline-none focus:border-kuraRed transition-colors rounded-xl" />
                         <textarea required placeholder="DIRECCIÓN EXACTA"
                             value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value.toUpperCase() })}
-                            className="w-full bg-black border border-zinc-800 p-3 text-white outline-none focus:border-kuraRed h-24 resize-none transition-colors rounded-xl"></textarea>
+                            className="w-full bg-black border border-zinc-500 p-3 text-white placeholder:text-zinc-400 outline-none focus:border-kuraRed h-24 resize-none transition-colors rounded-xl"></textarea>
 
                         {/* Zona de envío */}
                         <div ref={zoneRef}>
-                            <p className="text-[10px] text-zinc-500 mb-2 font-bold uppercase tracking-widest">ZONA DE ENVÍO *</p>
+                            <p className="text-xs text-zinc-300 mb-2 font-bold uppercase tracking-widest">ZONA DE ENVÍO *</p>
                             <div className="flex gap-2">
-                                <button type="button" aria-pressed={shippingZone === 'managua'} onClick={() => { setShippingZone('managua'); setZoneError(false); }} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'managua' ? 'bg-kuraRed text-black border-kuraRed' : zoneError ? 'bg-transparent text-zinc-300 border-kuraRed' : 'bg-transparent text-zinc-300 border-zinc-700'}`}>
+                                <button type="button" aria-pressed={shippingZone === 'managua'} onClick={() => { setShippingZone('managua'); setZoneError(false); }} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'managua' ? 'bg-kuraRed text-black border-kuraRed' : zoneError ? 'bg-transparent text-zinc-300 border-kuraRed' : 'bg-transparent text-zinc-300 border-zinc-500'}`}>
                                     MANAGUA<br /><span className="font-mono font-normal">C$ 100</span>
                                 </button>
-                                <button type="button" aria-pressed={shippingZone === 'departamentos'} onClick={() => { setShippingZone('departamentos'); setZoneError(false); }} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'departamentos' ? 'bg-kuraRed text-black border-kuraRed' : zoneError ? 'bg-transparent text-zinc-300 border-kuraRed' : 'bg-transparent text-zinc-300 border-zinc-700'}`}>
+                                <button type="button" aria-pressed={shippingZone === 'departamentos'} onClick={() => { setShippingZone('departamentos'); setZoneError(false); }} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'departamentos' ? 'bg-kuraRed text-black border-kuraRed' : zoneError ? 'bg-transparent text-zinc-300 border-kuraRed' : 'bg-transparent text-zinc-300 border-zinc-500'}`}>
                                     DEPTO.<br /><span className="font-mono font-normal">C$ 165</span>
                                 </button>
                             </div>
-                            {zoneError && <p role="alert" className="text-red-500 text-xs mt-2">Elige tu zona de envío para calcular el total.</p>}
+                            {zoneError && <p role="alert" className="text-red-400 text-sm mt-2">Elige tu zona de envío para calcular el total.</p>}
                         </div>
 
                         <div className="md:hidden flex justify-between items-end pt-2">
@@ -457,7 +457,7 @@ function CheckoutApp() {
                             <span className="font-mono font-bold text-2xl text-kuraRed leading-none">C$ {cartTotal}</span>
                         </div>
 
-                        <p className="text-zinc-500 text-xs leading-relaxed text-center">
+                        <p className="text-zinc-300 text-xs leading-relaxed text-center">
                             En el siguiente paso pagas por transferencia (subiendo tu comprobante) o coordinas por WhatsApp.
                         </p>
 

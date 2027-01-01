@@ -108,7 +108,7 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
 
     const CopyBtn = ({ k, value }) => (
         <button type="button" onClick={() => copyValue(k, value)}
-            className="text-kuraRed hover:text-white text-[11px] font-bold tracking-wide shrink-0 transition-colors">
+            className="text-kuraRed hover:text-white text-xs font-bold tracking-wide shrink-0 transition-colors">
             {copiedKey === k ? '✓ COPIADO' : 'COPIAR'}
         </button>
     );
@@ -118,14 +118,14 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
 
             {/* Orden y monto */}
             <div className="border border-kuraRed bg-black rounded-2xl p-5 text-center shadow-[0_8px_40px_rgba(255,0,60,0.35)]">
-                <p className="text-zinc-400 text-xs">Orden creada · <span className="font-mono text-white">{order.orderNumber}</span></p>
+                <p className="text-zinc-300 text-xs">Orden creada · <span className="font-mono text-white">{order.orderNumber}</span></p>
                 <p className="font-bebas text-xl text-white tracking-widest mt-3 leading-none">TRANSFIERE EL MONTO EXACTO</p>
                 <p className="font-mono font-bold text-4xl text-kuraRed mt-2 leading-none">C$ {order.total}</p>
             </div>
 
             {/* Selección de banco */}
             {banks.length > 0 ? (
-                <div className="bg-zinc-950 border border-zinc-800 p-5 rounded-2xl space-y-3">
+                <div className="bg-zinc-950 border border-zinc-700 p-5 rounded-2xl space-y-3">
                     <p className="font-bold text-white text-sm">¿A QUÉ BANCO DESEAS TRANSFERIR?</p>
                     <div className="space-y-2">
                         {banks.map((b, i) => {
@@ -133,15 +133,15 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
                             const active = id === selectedId;
                             return (
                                 <button key={id} type="button" onClick={() => setSelectedId(id)}
-                                    className={`w-full flex items-center gap-3 p-3 rounded-xl border-2 text-left transition-all ${active ? 'border-kuraRed bg-kuraRed/10' : 'border-zinc-800 bg-black hover:border-zinc-600'}`}>
+                                    className={`w-full flex items-center gap-3 p-3 rounded-xl border-2 text-left transition-all ${active ? 'border-kuraRed bg-kuraRed/10' : 'border-zinc-700 bg-black hover:border-zinc-600'}`}>
                                     {b.logoUrl ? (
                                         <img src={optimizeImg(b.logoUrl, 96)} onError={(e) => { if (e.target.src !== b.logoUrl) e.target.src = b.logoUrl; }} className="w-11 h-11 object-contain rounded-lg bg-white/5 shrink-0" alt={b.name} decoding="async" draggable={false} />
                                     ) : (
-                                        <span className="w-11 h-11 rounded-lg bg-zinc-800 text-zinc-400 font-bebas text-lg flex items-center justify-center shrink-0">{(b.name || '?').slice(0, 3).toUpperCase()}</span>
+                                        <span className="w-11 h-11 rounded-lg bg-zinc-800 text-zinc-300 font-bebas text-lg flex items-center justify-center shrink-0">{(b.name || '?').slice(0, 3).toUpperCase()}</span>
                                     )}
                                     <div className="flex-1 overflow-hidden">
                                         <p className="font-bold text-white text-sm leading-none">{b.name}</p>
-                                        <p className="text-zinc-500 text-xs font-mono mt-1 truncate">Cuenta: {b.accountNumber} · {b.currency || 'C$'}</p>
+                                        <p className="text-zinc-300 text-xs font-mono mt-1 truncate">Cuenta: {b.accountNumber} · {b.currency || 'C$'}</p>
                                     </div>
                                     <span className={`w-4 h-4 rounded-full border-2 shrink-0 ${active ? 'border-kuraRed bg-kuraRed' : 'border-zinc-600'}`}></span>
                                 </button>
@@ -151,15 +151,15 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
 
                     {/* Detalles de la cuenta seleccionada */}
                     {selectedBank && (
-                        <div className="border border-zinc-800 bg-black rounded-xl p-4 mt-2">
-                            <p className="text-zinc-500 text-[10px] uppercase tracking-widest mb-3">Detalles de la cuenta seleccionada</p>
+                        <div className="border border-zinc-700 bg-black rounded-xl p-4 mt-2">
+                            <p className="text-zinc-300 text-xs uppercase tracking-widest mb-3">Detalles de la cuenta seleccionada</p>
                             <div className="space-y-2.5 text-xs font-mono">
                                 <div className="flex items-center justify-between gap-3">
-                                    <span className="text-zinc-500">N° de cuenta</span>
+                                    <span className="text-zinc-300">N° de cuenta</span>
                                     <span className="flex items-center gap-3"><span className="text-white">{selectedBank.accountNumber}</span><CopyBtn k="acct" value={selectedBank.accountNumber} /></span>
                                 </div>
                                 <div className="flex items-start justify-between gap-3">
-                                    <span className="text-zinc-500 shrink-0">Titular</span>
+                                    <span className="text-zinc-300 shrink-0">Titular</span>
                                     <span className="flex items-start gap-3 text-right"><span className="text-white">{selectedBank.holder}</span><CopyBtn k="holder" value={selectedBank.holder} /></span>
                                 </div>
                             </div>
@@ -179,23 +179,23 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
                 </div>
 
                 <div>
-                    <p className="text-[10px] text-zinc-500 mb-2 font-bold uppercase tracking-widest">Número de referencia (opcional)</p>
+                    <p className="text-xs text-zinc-300 mb-2 font-bold uppercase tracking-widest">Número de referencia (opcional)</p>
                     <input type="text" inputMode="numeric" placeholder="Ejemplo: 987654321" value={reference}
                         onChange={e => setReference(e.target.value)}
-                        className="w-full bg-black border border-zinc-800 p-3 text-white text-sm outline-none focus:border-kuraRed transition-colors font-mono rounded-lg" />
+                        className="w-full bg-black border border-zinc-500 p-3 text-white text-base placeholder:text-zinc-400 outline-none focus:border-kuraRed transition-colors font-mono rounded-lg" />
                 </div>
 
                 <div>
-                    <p className="text-[10px] text-zinc-500 mb-2 font-bold uppercase tracking-widest">Comprobante (imagen) *</p>
-                    <label className="flex flex-col items-center justify-center w-full h-28 border-2 border-zinc-700 border-dashed hover:border-kuraRed hover:bg-zinc-900 transition-colors cursor-pointer rounded-xl">
+                    <p className="text-xs text-zinc-300 mb-2 font-bold uppercase tracking-widest">Comprobante (imagen) *</p>
+                    <label className="flex flex-col items-center justify-center w-full h-28 border-2 border-zinc-500 border-dashed hover:border-kuraRed hover:bg-zinc-900 transition-colors cursor-pointer rounded-xl">
                         {receiptFile ? (
                             <div className="text-center p-2">
                                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-kuraRed mx-auto mb-2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
                                 <span className="text-kuraRed font-bold text-xs block truncate max-w-[220px]">{receiptFile.name}</span>
-                                <span className="text-zinc-500 text-[10px] mt-1 block">(Toca para cambiar)</span>
+                                <span className="text-zinc-300 text-xs mt-1 block">(Toca para cambiar)</span>
                             </div>
                         ) : (
-                            <div className="text-center text-zinc-500">
+                            <div className="text-center text-zinc-300">
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-2"><polyline points="16,16 12,12 8,16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/></svg>
                                 <span className="text-xs">Toca para subir la captura</span>
                             </div>
@@ -209,7 +209,7 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
                     {isUploading ? <span className="animate-pulse">ENVIANDO COMPROBANTE...</span> : 'ENVIAR COMPROBANTE →'}
                 </button>
                 {!receiptFile && !isUploading && !fallbackReceipt && (
-                    <p className="text-zinc-500 text-[11px] text-center">Adjunta tu comprobante para enviar.</p>
+                    <p className="text-zinc-300 text-xs text-center">Adjunta tu comprobante para enviar.</p>
                 )}
 
                 {fallbackReceipt && (
@@ -236,7 +236,7 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
             {/* Cancelar */}
             {onCancel && (
                 <button type="button" onClick={onCancel}
-                    className="block w-full py-3 text-[11px] font-bold tracking-widest text-zinc-600 hover:text-red-500 transition-colors">
+                    className="block w-full py-3 text-xs font-bold tracking-widest text-zinc-400 hover:text-red-500 transition-colors">
                     CANCELAR ORDEN
                 </button>
             )}
