@@ -14,7 +14,6 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
     const [copiedKey, setCopiedKey] = useState(null);
     const [receiptFile, setReceiptFile] = useState(null);
     const [reference, setReference] = useState('');
-    const [acceptTerms, setAcceptTerms] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
     // Si el registro automático falla, guardamos el comprobante ya subido para
     // que el cliente lo envíe por WhatsApp con un toque (no se pierde la venta).
@@ -41,7 +40,7 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
     };
 
     const handleSubmit = async () => {
-        if (!receiptFile || !acceptTerms || isUploading) return;
+        if (!receiptFile || isUploading) return;
         setIsUploading(true);
         setFallbackReceipt(null);
         const ref = reference.trim() || null;
@@ -117,45 +116,11 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
     return (
         <div className="w-full max-w-md mx-auto space-y-4">
 
-            {/* Orden creada */}
-            <div className="border border-kuraRed bg-black rounded-2xl overflow-hidden shadow-[0_8px_40px_rgba(255,0,60,0.35)]">
-                <div className="bg-kuraRed px-6 py-4 flex items-center gap-3">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-black shrink-0"><polyline points="20 6 9 17 4 12"/></svg>
-                    <h2 className="font-bebas text-3xl text-black tracking-widest">ORDEN CREADA</h2>
-                </div>
-                <div className="p-6 space-y-4">
-                    <div className="text-center">
-                        <p className="text-zinc-500 text-[10px] uppercase tracking-widest mb-1">Tu número de orden</p>
-                        <p className="font-bebas text-4xl text-kuraRed tracking-widest leading-none">{order.orderNumber}</p>
-                    </div>
-                    <div className="border border-zinc-800 bg-zinc-950 p-4 rounded-xl">
-                        <p className="text-white font-bold text-sm mb-2">PASOS DE PAGO</p>
-                        <ol className="text-zinc-400 text-xs leading-relaxed space-y-1 list-decimal list-inside">
-                            <li>Elige el banco destino para tu transferencia.</li>
-                            <li>Transfiere el <strong className="text-white">monto exacto</strong>.</li>
-                            <li>Adjunta tu comprobante aquí mismo.</li>
-                        </ol>
-                        <div className="mt-3 border border-kuraRed/40 bg-kuraRed/10 rounded-lg px-3 py-2 text-center">
-                            <span className="font-bebas text-2xl text-white tracking-wide">MONTO A TRANSFERIR: </span>
-                            <span className="font-mono font-bold text-xl text-kuraRed">C$ {order.total}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Aviso de tiempo de entrega — recuerda al cliente que después de esta transferencia
-                está a 24–72 h de recibir el pedido. */}
-            <div className="flex items-center gap-3 border border-kuraRed/40 bg-kuraRed/5 rounded-2xl p-3">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="text-kuraRed shrink-0">
-                    <rect x="1" y="3" width="15" height="13"/>
-                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
-                    <circle cx="5.5" cy="18.5" r="2.5"/>
-                    <circle cx="18.5" cy="18.5" r="2.5"/>
-                </svg>
-                <div className="flex-1 min-w-0">
-                    <p className="font-bebas text-base tracking-widest text-white leading-none">TU PEDIDO LLEGA EN 24–72 HORAS</p>
-                    <p className="text-[10px] text-zinc-400 mt-1 font-mono uppercase tracking-widest">DESPUÉS DE VERIFICAR TU PAGO</p>
-                </div>
+            {/* Orden y monto */}
+            <div className="border border-kuraRed bg-black rounded-2xl p-5 text-center shadow-[0_8px_40px_rgba(255,0,60,0.35)]">
+                <p className="text-zinc-400 text-xs">Orden creada · <span className="font-mono text-white">{order.orderNumber}</span></p>
+                <p className="font-bebas text-xl text-white tracking-widest mt-3 leading-none">TRANSFIERE EL MONTO EXACTO</p>
+                <p className="font-mono font-bold text-4xl text-kuraRed mt-2 leading-none">C$ {order.total}</p>
             </div>
 
             {/* Selección de banco */}
@@ -190,20 +155,12 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
                             <p className="text-zinc-500 text-[10px] uppercase tracking-widest mb-3">Detalles de la cuenta seleccionada</p>
                             <div className="space-y-2.5 text-xs font-mono">
                                 <div className="flex items-center justify-between gap-3">
-                                    <span className="text-zinc-500">Banco</span>
-                                    <span className="flex items-center gap-3"><span className="text-white">{selectedBank.name}</span><CopyBtn k="bank" value={selectedBank.name} /></span>
-                                </div>
-                                <div className="flex items-center justify-between gap-3">
                                     <span className="text-zinc-500">N° de cuenta</span>
                                     <span className="flex items-center gap-3"><span className="text-white">{selectedBank.accountNumber}</span><CopyBtn k="acct" value={selectedBank.accountNumber} /></span>
                                 </div>
                                 <div className="flex items-start justify-between gap-3">
                                     <span className="text-zinc-500 shrink-0">Titular</span>
                                     <span className="flex items-start gap-3 text-right"><span className="text-white">{selectedBank.holder}</span><CopyBtn k="holder" value={selectedBank.holder} /></span>
-                                </div>
-                                <div className="flex items-center justify-between gap-3">
-                                    <span className="text-zinc-500">Moneda</span>
-                                    <span className="flex items-center gap-3"><span className="text-white">{selectedBank.currency || 'C$'}</span><CopyBtn k="cur" value={selectedBank.currency || 'C$'} /></span>
                                 </div>
                             </div>
                         </div>
@@ -218,8 +175,7 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
             {/* Adjuntar comprobante */}
             <div className="border border-green-800/40 bg-green-950/10 p-5 rounded-2xl space-y-4">
                 <div>
-                    <p className="font-bold text-white text-sm">SIGUIENTE PASO: ADJUNTAR COMPROBANTE</p>
-                    <p className="text-zinc-400 text-xs mt-1 leading-relaxed">Adjunta el comprobante de tu transferencia. Puedes agregar el número de referencia (opcional).</p>
+                    <p className="font-bold text-white text-sm">ADJUNTA TU COMPROBANTE</p>
                 </div>
 
                 <div>
@@ -248,17 +204,12 @@ window.PaymentModule = ({ order, bankAccounts = [], waNumber = '50587091008', on
                     </label>
                 </div>
 
-                <label className="flex items-start gap-3 cursor-pointer text-xs text-zinc-400">
-                    <input type="checkbox" checked={acceptTerms} onChange={e => setAcceptTerms(e.target.checked)} className="mt-0.5 accent-kuraRed w-4 h-4 shrink-0" />
-                    <span className="leading-tight">Confirmo que realicé el pago de <strong className="text-kuraRed font-mono">C$ {order.total}</strong> y el comprobante adjunto es correcto.</span>
-                </label>
-
-                <button onClick={handleSubmit} disabled={!receiptFile || !acceptTerms || isUploading}
+                <button onClick={handleSubmit} disabled={!receiptFile || isUploading}
                     className="brutalist-btn w-full py-4 text-xl flex justify-center items-center gap-2">
                     {isUploading ? <span className="animate-pulse">ENVIANDO COMPROBANTE...</span> : 'ENVIAR COMPROBANTE →'}
                 </button>
-                {(!receiptFile || !acceptTerms) && !isUploading && !fallbackReceipt && (
-                    <p className="text-zinc-500 text-[11px] text-center">Adjunta tu comprobante y marca la casilla para enviar.</p>
+                {!receiptFile && !isUploading && !fallbackReceipt && (
+                    <p className="text-zinc-500 text-[11px] text-center">Adjunta tu comprobante para enviar.</p>
                 )}
 
                 {fallbackReceipt && (

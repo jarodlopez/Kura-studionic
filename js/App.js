@@ -74,6 +74,15 @@ function KuraStudio() {
     const [popupBanners, setPopupBanners] = useState([]);
     const [isPopupVisible, setIsPopupVisible] = useState(false);
 
+    // El pop-up sale una sola vez por visita, no en cada carga del inicio.
+    const schedulePopup = () => {
+        try { if (sessionStorage.getItem('kura_popup_seen')) return; } catch {}
+        setTimeout(() => {
+            setIsPopupVisible(true);
+            try { sessionStorage.setItem('kura_popup_seen', '1'); } catch {}
+        }, 2000);
+    };
+
     const [cart, setCart] = useState(() => { try { return JSON.parse(localStorage.getItem('kura_cart')) || []; } catch { return []; } });
     useEffect(() => { localStorage.setItem('kura_cart', JSON.stringify(cart)); }, [cart]);
 
@@ -133,7 +142,7 @@ function KuraStudio() {
                     // para el render inicial: los códigos de descuento (en segundo plano).
                     gaEvent('view_item_list', { item_list_name: 'Catálogo', items: gaItems(SEED.products.slice(0, 30)) });
                     const banners = SEED.banners || [];
-                    if (banners.length > 0) { setPopupBanners(banners); setTimeout(() => setIsPopupVisible(true), 2000); }
+                    if (banners.length > 0) { setPopupBanners(banners); schedulePopup(); }
                     let codes = [];
                     try {
                         const codesSnap = await db.collection("discountCodes").get();
@@ -153,7 +162,7 @@ function KuraStudio() {
                     setDiscountCodes(cached.codes);
                     if (cached.banners.length > 0) {
                         setPopupBanners(cached.banners);
-                        setTimeout(() => setIsPopupVisible(true), 2000);
+                        schedulePopup();
                     }
                     checkDynamicLink(cached.products, cached.config);
                 } else {
@@ -174,7 +183,7 @@ function KuraStudio() {
                     const activeBanners = bannersSnap.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter(b => b.active);
                     if (activeBanners.length > 0) {
                         setPopupBanners(activeBanners);
-                        setTimeout(() => setIsPopupVisible(true), 2000);
+                        schedulePopup();
                     }
 
                     saveToCache(items, confData, codes, activeBanners);

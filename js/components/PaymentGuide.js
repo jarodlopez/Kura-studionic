@@ -16,7 +16,7 @@ window.PAYMENT_STEPS = [
     },
     {
         title: 'CONFIRMA TUS DATOS',
-        desc: 'En el checkout ingresa tu nombre, teléfono y dirección exacta. Al confirmar generamos tu número de orden (KURA-XXXXXX). Tranquilo: en este paso todavía no pagas nada.',
+        desc: 'En Finalizar compra ingresa tu nombre, teléfono y dirección exacta. Al confirmar generamos tu número de orden (KURA-XXXXXX). Tranquilo: en este paso todavía no pagas nada.',
     },
     {
         title: 'ELIGE CÓMO PAGAR',
@@ -63,7 +63,7 @@ window.PAYMENT_FAQ = [
     },
     {
         q: '¿Qué pasa si cierro la página antes de pagar?',
-        a: 'Tu orden queda guardada en tu navegador. Al volver al checkout puedes retomar el pago justo donde lo dejaste, o cancelarla si cambiaste de opinión.',
+        a: 'Tu orden queda guardada en tu navegador. Al volver a Finalizar compra puedes retomar el pago justo donde lo dejaste, o cancelarla si cambiaste de opinión.',
     },
     {
         q: '¿Y si prefiero que me ayuden?',

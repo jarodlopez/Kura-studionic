@@ -99,8 +99,8 @@ function KuraProduct() {
                 trackEvent('product_view', { productId: prod.id, productTitle: prod.title, category: prod.category || '' });
                 gaEvent('view_item', { currency: GA_CURRENCY, value: getPrice(prod), items: gaItems([prod]) });
             } catch (e) { console.error(e); setNotFound(true); }
-            // El anillo termina de llenarse y la foto principal ya está cargada antes de mostrar la página.
-            await kuraGate(t0, gateUrls);
+            // Muestra la página en cuanto carga la foto principal, sin espera mínima.
+            await kuraGate(t0, gateUrls, 0);
             setIsLoading(false);
         };
         load();

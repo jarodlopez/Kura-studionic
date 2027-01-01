@@ -164,7 +164,7 @@ window.MiniCart = ({
                             <span className="font-mono font-bold text-2xl text-kuraRed leading-none">C$ {cartTotal}</span>
                         </div>
                         <button onClick={handleGoToCheckout} className="brutalist-btn w-full py-4 text-xl flex items-center justify-center">
-                            PROCEDER AL CHECKOUT
+                            FINALIZAR COMPRA
                         </button>
                         <button type="button" onClick={() => setIsCartOpen(false)} className="block w-full py-1 text-xs font-bold tracking-widest text-zinc-400 hover:text-white transition-colors">
                             SEGUIR COMPRANDO

@@ -9,7 +9,6 @@ const CHAT_TTL = 6 * 60 * 60 * 1000; // 6 horas: después se descarta el histori
 // Teasers contextuales: se disparan una vez por sesión según dónde esté el usuario.
 const TEASER_HOME     = { key: 'kura_chat_teaser',           delay: 2500, msg: '🔥 ¿Buscás tu próximo drop? Te muestro lo más pedido de hoy 👀' };
 const TEASER_CART     = { key: 'kura_chat_teaser_cart',      delay: 1200, msg: '🔥 ¿Dudas con tu carrito o el envío? Te ayudo a cerrar tu compra 👉' };
-const TEASER_CHECKOUT = { key: 'kura_chat_teaser_checkout',  delay: 1500, msg: '🔥 ¿Dudas con el pago o la transferencia? Te ayudo a finalizar 👉' };
 
 const DEFAULT_GREETING = { role: 'assistant', content: '¡Hey! 🔥 Soy tu asistente KURA. ¿Querés ver el nuevo drop, lo que se está agotando esta semana, o buscás algo específico? Contame y te lo muestro al toque 👀' };
 
@@ -102,9 +101,10 @@ window.ChatBot = ({ cartOpen = false } = {}) => {
         }, ctx.delay);
     };
 
-    // Teaser inicial al cargar (home o checkout).
+    // Teaser inicial al cargar (no en checkout).
     useEffect(() => {
-        const t = scheduleTeaser(isCheckoutPage ? TEASER_CHECKOUT : TEASER_HOME);
+        if (isCheckoutPage) return; // taparía el botón de confirmar y los datos de la cuenta
+        const t = scheduleTeaser(TEASER_HOME);
         return () => { if (t) clearTimeout(t); };
     }, []);
 

@@ -30,6 +30,7 @@ function CheckoutApp() {
     const [bankAccounts, setBankAccounts] = useState(DEFAULT_BANKS);
     const [formData, setFormData] = useState({ name: '', phone: '', address: '', email: '' });
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [showSummary, setShowSummary] = useState(false); // solo móvil
 
     // Orden activa (recién creada o reanudada desde caché) y estado de pago
     const [activeOrder, setActiveOrder] = useState(() => {
@@ -323,7 +324,7 @@ function CheckoutApp() {
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                     TIENDA
                 </a>
-                <h1 className="font-bebas text-2xl tracking-widest">CONFIRMAR PEDIDO</h1>
+                <h1 className="font-bebas text-2xl tracking-widest">FINALIZAR COMPRA</h1>
                 <div className="w-20"></div>
             </header>
 
@@ -331,8 +332,15 @@ function CheckoutApp() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
 
                     {/* Resumen del pedido */}
-                    <div className="space-y-4 md:sticky md:top-24">
-                        <h2 className="font-bebas text-xl text-zinc-500 tracking-widest border-b border-zinc-800 pb-3">RESUMEN DEL PEDIDO</h2>
+                    <div className="md:sticky md:top-24">
+                        {/* En móvil el resumen va en una línea desplegable para que el formulario quede a la vista */}
+                        <button type="button" onClick={() => setShowSummary(!showSummary)} aria-expanded={showSummary}
+                            className="md:hidden w-full flex items-center justify-between gap-3 border border-zinc-800 bg-zinc-950 rounded-xl px-4 py-3 text-left">
+                            <span className="text-sm text-zinc-300">{showSummary ? 'Ocultar' : 'Ver'} resumen ({cart.length} {cart.length === 1 ? 'prenda' : 'prendas'}) {showSummary ? '▴' : '▾'}</span>
+                            <span className="font-mono font-bold text-kuraRed whitespace-nowrap">C$ {cartTotal}</span>
+                        </button>
+                        <div className={`${showSummary ? 'block mt-4' : 'hidden'} md:block md:mt-0 space-y-4`}>
+                        <h2 className="hidden md:block font-bebas text-xl text-zinc-500 tracking-widest border-b border-zinc-800 pb-3">RESUMEN DEL PEDIDO</h2>
                         <div className="space-y-3">
                             {cart.map(item => (
                                 <div key={item.cartId} className="flex gap-3 border border-zinc-800 p-3 bg-zinc-950 rounded-xl">
@@ -389,19 +397,6 @@ function CheckoutApp() {
                             </div>
                         </div>
 
-                        {/* Zona de envío */}
-                        <div>
-                            <p className="text-[10px] text-zinc-500 mb-2 font-bold uppercase tracking-widest">ZONA DE ENVÍO</p>
-                            <div className="flex gap-2">
-                                <button type="button" onClick={() => setShippingZone('managua')} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'managua' ? 'bg-kuraRed text-black border-kuraRed' : 'bg-transparent text-zinc-500 border-zinc-800'}`}>
-                                    MANAGUA<br /><span className="font-mono font-normal">C$ 100</span>
-                                </button>
-                                <button type="button" onClick={() => setShippingZone('departamentos')} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'departamentos' ? 'bg-kuraRed text-black border-kuraRed' : 'bg-transparent text-zinc-500 border-zinc-800'}`}>
-                                    DEPTO.<br /><span className="font-mono font-normal">C$ 165</span>
-                                </button>
-                            </div>
-                        </div>
-
                         {/* Total */}
                         <div className="bg-zinc-950 border border-zinc-800 p-4 font-mono text-sm rounded-xl">
                             <div className="flex justify-between mb-2 text-zinc-400"><span>SUBTOTAL</span><span className="font-mono">C$ {cartSubtotal}</span></div>
@@ -415,6 +410,7 @@ function CheckoutApp() {
                                 <span className="font-bebas text-lg text-white">TOTAL</span>
                                 <span className="font-mono font-bold text-2xl text-kuraRed leading-none">C$ {cartTotal}</span>
                             </div>
+                        </div>
                         </div>
                     </div>
 
@@ -433,6 +429,24 @@ function CheckoutApp() {
                         <textarea required placeholder="DIRECCIÓN EXACTA"
                             value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value.toUpperCase() })}
                             className="w-full bg-black border border-zinc-800 p-3 text-white outline-none focus:border-kuraRed h-24 resize-none transition-colors rounded-xl"></textarea>
+
+                        {/* Zona de envío */}
+                        <div>
+                            <p className="text-[10px] text-zinc-500 mb-2 font-bold uppercase tracking-widest">ZONA DE ENVÍO</p>
+                            <div className="flex gap-2">
+                                <button type="button" onClick={() => setShippingZone('managua')} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'managua' ? 'bg-kuraRed text-black border-kuraRed' : 'bg-transparent text-zinc-500 border-zinc-800'}`}>
+                                    MANAGUA<br /><span className="font-mono font-normal">C$ 100</span>
+                                </button>
+                                <button type="button" onClick={() => setShippingZone('departamentos')} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'departamentos' ? 'bg-kuraRed text-black border-kuraRed' : 'bg-transparent text-zinc-500 border-zinc-800'}`}>
+                                    DEPTO.<br /><span className="font-mono font-normal">C$ 165</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="md:hidden flex justify-between items-end pt-2">
+                            <span className="font-bebas text-lg leading-none">TOTAL CON ENVÍO</span>
+                            <span className="font-mono font-bold text-2xl text-kuraRed leading-none">C$ {cartTotal}</span>
+                        </div>
 
                         <p className="text-zinc-500 text-xs leading-relaxed text-center">
                             En el siguiente paso pagas por transferencia (subiendo tu comprobante) o coordinas por WhatsApp.
