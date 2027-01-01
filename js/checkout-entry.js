@@ -11,6 +11,25 @@ const DEFAULT_BANKS = [
     { id: 'lafise', name: 'LAFISE', accountNumber: '117240166', holder: 'KATHY VALESKA MEMBREÑO MEDINA', currency: 'C$', logoUrl: '' },
 ];
 
+// Iconos del formulario (trazo, 24x24)
+const FIELD_ICONS = {
+    user: <><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></>,
+    phone: <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>,
+    mail: <><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></>,
+    pin: <><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></>,
+    truck: <><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></>,
+};
+const FieldIcon = ({ name, size = 20, className = '' }) => (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`text-kuraRed shrink-0 ${className}`}>{FIELD_ICONS[name]}</svg>
+);
+// Campo con icono a la izquierda
+const Field = ({ icon, children }) => (
+    <div className="relative">
+        <FieldIcon name={icon} className="absolute left-4 top-[15px] pointer-events-none" />
+        {children}
+    </div>
+);
+
 function CheckoutApp() {
     const { useState, useEffect } = React;
 
@@ -297,7 +316,7 @@ function CheckoutApp() {
             <div className="min-h-screen bg-black text-white">
                 <header className="px-4 py-4 flex items-center justify-center border-b border-zinc-900 bg-black/95 backdrop-blur-md sticky top-0 z-40">
                     <span className="text-zinc-400 text-xs font-mono mr-2">🔒</span>
-                    <h1 className="font-bebas text-2xl tracking-widest">PAGO SEGURO — KURA STUDIO</h1>
+                    <h1 className="font-bebas text-2xl tracking-widest leading-none whitespace-nowrap">PAGO SEGURO</h1>
                 </header>
                 <div className="p-4 pb-12">
                     <PaymentModule
@@ -327,13 +346,13 @@ function CheckoutApp() {
     // --- Formulario principal ---
     return (
         <div className="min-h-screen bg-black text-white">
-            <header className="px-4 md:px-8 py-4 flex justify-between items-center border-b border-zinc-900 bg-black/95 backdrop-blur-md sticky top-0 z-40">
-                <a href="/" className="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors text-sm font-bold tracking-widest">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-                    TIENDA
+            <header className="px-4 md:px-8 py-4 grid grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-900 bg-black/95 backdrop-blur-md sticky top-0 z-40">
+                <a href="/" aria-label="Volver a la tienda" className="justify-self-start py-2 pr-3 flex items-center gap-2 text-zinc-300 hover:text-white transition-colors text-sm font-bold tracking-widest">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    <span className="hidden sm:inline">TIENDA</span>
                 </a>
-                <h1 className="font-bebas text-2xl tracking-widest">FINALIZAR COMPRA</h1>
-                <div className="w-20"></div>
+                <h1 className="font-bebas text-2xl tracking-widest leading-none whitespace-nowrap">FINALIZAR COMPRA</h1>
+                <span></span>
             </header>
 
             <div className="max-w-5xl mx-auto p-4 md:p-8">
@@ -425,22 +444,31 @@ function CheckoutApp() {
                     {/* Datos de entrega */}
                     <form onSubmit={handleSubmit} className="space-y-4">
                         <h2 className="font-bebas text-xl text-zinc-300 tracking-widest border-b border-zinc-700 pb-3">DATOS DE ENTREGA</h2>
-                        <input required type="text" placeholder="NOMBRE COMPLETO"
-                            value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value.toUpperCase() })}
-                            className="w-full bg-black border border-zinc-500 p-3 text-white placeholder:text-zinc-400 outline-none focus:border-kuraRed transition-colors rounded-xl" />
-                        <input required type="tel" placeholder="TELÉFONO (Ej: 8888 8888)"
-                            value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })}
-                            className="w-full bg-black border border-zinc-500 p-3 text-white placeholder:text-zinc-400 outline-none focus:border-kuraRed transition-colors rounded-xl" />
-                        <input type="email" placeholder="EMAIL (OPCIONAL, PARA RECIBIR TU CONFIRMACIÓN)" autoComplete="email"
-                            value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value.trim().toLowerCase() })}
-                            className="w-full bg-black border border-zinc-500 p-3 text-white placeholder:text-zinc-400 outline-none focus:border-kuraRed transition-colors rounded-xl" />
-                        <textarea required placeholder="DIRECCIÓN EXACTA"
-                            value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value.toUpperCase() })}
-                            className="w-full bg-black border border-zinc-500 p-3 text-white placeholder:text-zinc-400 outline-none focus:border-kuraRed h-24 resize-none transition-colors rounded-xl"></textarea>
+                        <Field icon="user">
+                            <input aria-label="Nombre completo" required type="text" placeholder="NOMBRE COMPLETO"
+                                value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value.toUpperCase() })}
+                                className="w-full bg-black border border-zinc-500 p-3 pl-12 text-white placeholder:text-zinc-400 outline-none focus:border-kuraRed transition-colors rounded-xl" />
+                        </Field>
+                        <Field icon="phone">
+                            <input aria-label="Teléfono" required type="tel" placeholder="TELÉFONO (Ej: 8888 8888)"
+                                value={formData.phone} onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                                className="w-full bg-black border border-zinc-500 p-3 pl-12 text-white placeholder:text-zinc-400 outline-none focus:border-kuraRed transition-colors rounded-xl" />
+                        </Field>
+                        <Field icon="mail">
+                            <input aria-label="Email (opcional)" type="email" placeholder="EMAIL (OPCIONAL)" autoComplete="email"
+                                value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value.trim().toLowerCase() })}
+                                className="w-full bg-black border border-zinc-500 p-3 pl-12 text-white placeholder:text-zinc-400 outline-none focus:border-kuraRed transition-colors rounded-xl" />
+                        </Field>
+                        <p className="text-zinc-400 text-xs !mt-1.5 pl-1">Te enviamos ahí la confirmación de tu pedido.</p>
+                        <Field icon="pin">
+                            <textarea aria-label="Dirección exacta" required placeholder="DIRECCIÓN EXACTA"
+                                value={formData.address} onChange={e => setFormData({ ...formData, address: e.target.value.toUpperCase() })}
+                                className="w-full bg-black border border-zinc-500 p-3 pl-12 text-white placeholder:text-zinc-400 outline-none focus:border-kuraRed h-24 resize-none transition-colors rounded-xl"></textarea>
+                        </Field>
 
                         {/* Zona de envío */}
                         <div ref={zoneRef}>
-                            <p className="text-xs text-zinc-300 mb-2 font-bold uppercase tracking-widest">ZONA DE ENVÍO *</p>
+                            <p className="text-xs text-zinc-300 mb-2 font-bold uppercase tracking-widest flex items-center gap-2"><FieldIcon name="truck" size={18} />ZONA DE ENVÍO *</p>
                             <div className="flex gap-2">
                                 <button type="button" aria-pressed={shippingZone === 'managua'} onClick={() => { setShippingZone('managua'); setZoneError(false); }} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'managua' ? 'bg-kuraRed text-black border-kuraRed' : zoneError ? 'bg-transparent text-zinc-300 border-kuraRed' : 'bg-transparent text-zinc-300 border-zinc-500'}`}>
                                     MANAGUA<br /><span className="font-mono font-normal">C$ 100</span>
