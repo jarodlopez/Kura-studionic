@@ -30,7 +30,7 @@ window.MiniCart = ({
                 <div className="p-5 border-b border-zinc-700 flex justify-between items-center bg-black shrink-0">
                     <h2 className="font-bebas text-3xl tracking-widest flex items-center gap-3">
                         <span className="w-2.5 h-2.5 bg-kuraRed inline-block rounded-full"></span>
-                        TU ARSENAL
+                        TU CARRITO
                     </h2>
                     <button onClick={() => setIsCartOpen(false)} className="text-zinc-300 hover:text-kuraRed text-xl leading-none p-1">✕</button>
                 </div>
