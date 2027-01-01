@@ -65,7 +65,7 @@ function KuraStudio() {
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-    const [shippingZone, setShippingZone] = useState('managua');
+    const [shippingZone, setShippingZone] = useState(''); // sin zona por defecto: la elige el cliente
     const [discountCodes, setDiscountCodes] = useState([]);
     const [discountInput, setDiscountInput] = useState('');
     const [appliedDiscount, setAppliedDiscount] = useState(null);

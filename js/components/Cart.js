@@ -114,7 +114,7 @@ window.MiniCart = ({
                                         <span className="font-mono">- C$ {discountAmount}</span>
                                     </div>
                                 )}
-                                <div className="flex justify-between text-zinc-400"><span>ENVÍO</span><span className="font-mono">C$ {currentShippingCost}</span></div>
+                                <div className="flex justify-between text-zinc-400"><span>ENVÍO</span><span className="font-mono">{shippingZone ? `C$ ${currentShippingCost}` : 'Elige tu zona'}</span></div>
                             </div>
 
                             {/* Código de descuento: colapsado para no frenar a quien no tiene uno */}
@@ -160,7 +160,7 @@ window.MiniCart = ({
                 {cart.length > 0 && (
                     <div className="shrink-0 border-t border-zinc-800 bg-black px-5 pt-4 space-y-3" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
                         <div className="flex justify-between items-end">
-                            <span className="font-bebas text-lg text-white leading-none">TOTAL CON ENVÍO</span>
+                            <span className="font-bebas text-lg text-white leading-none">{shippingZone ? 'TOTAL CON ENVÍO' : 'TOTAL SIN ENVÍO'}</span>
                             <span className="font-mono font-bold text-2xl text-kuraRed leading-none">C$ {cartTotal}</span>
                         </div>
                         <button onClick={handleGoToCheckout} className="brutalist-btn w-full py-4 text-xl flex items-center justify-center">

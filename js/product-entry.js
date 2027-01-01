@@ -20,7 +20,7 @@ function KuraProduct() {
     const [isCartOpen, setIsCartOpen] = useState(false);
 
     const [cart, setCart] = useState(() => { try { return JSON.parse(localStorage.getItem('kura_cart')) || []; } catch { return []; } });
-    const [shippingZone, setShippingZone] = useState('managua');
+    const [shippingZone, setShippingZone] = useState(''); // sin zona por defecto: la elige el cliente
     const [discountCodes, setDiscountCodes] = useState([]);
     const [discountInput, setDiscountInput] = useState('');
     const [appliedDiscount, setAppliedDiscount] = useState(null);

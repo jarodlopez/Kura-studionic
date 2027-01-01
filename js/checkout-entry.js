@@ -21,7 +21,9 @@ function CheckoutApp() {
         try { return JSON.parse(localStorage.getItem('kura_checkout_meta')) || {}; } catch { return {}; }
     });
 
-    const [shippingZone, setShippingZone] = useState(meta.shippingZone || 'managua');
+    const [shippingZone, setShippingZone] = useState(meta.shippingZone || '');
+    const [zoneError, setZoneError] = useState(false);
+    const zoneRef = React.useRef(null);
     const [appliedDiscount, setAppliedDiscount] = useState(meta.appliedDiscount || null);
     const [discountCodes, setDiscountCodes] = useState([]);
     const [discountInput, setDiscountInput] = useState('');
@@ -90,6 +92,12 @@ function CheckoutApp() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (cart.length === 0 || isSubmitting) return;
+        // Obligatoria: define el costo de envío que el cliente va a transferir.
+        if (!shippingZone) {
+            setZoneError(true);
+            zoneRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
         setIsSubmitting(true);
         try {
             const orderNum = `KURA-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -266,7 +274,7 @@ function CheckoutApp() {
                         <div>
                             <p className="font-bold text-sm">Tu carrito nuevo</p>
                             <p className="text-zinc-400 text-xs mt-1 line-clamp-2">{cartTitles}</p>
-                            <p className="text-kuraRed font-mono font-bold mt-2">C$ {cartTotal} <span className="text-zinc-400 text-xs font-normal">con envío</span></p>
+                            <p className="text-kuraRed font-mono font-bold mt-2">C$ {cartTotal} <span className="text-zinc-400 text-xs font-normal">{shippingZone ? 'con envío' : 'sin envío'}</span></p>
                         </div>
                         <button type="button" onClick={startNewOrder} className="brutalist-btn w-full py-4 text-xl">COMPRAR LO NUEVO</button>
                     </div>
@@ -405,7 +413,7 @@ function CheckoutApp() {
                                     <span>DESCUENTO ({appliedDiscount.code})</span><span className="font-mono">- C$ {discountAmount}</span>
                                 </div>
                             )}
-                            <div className="flex justify-between mb-2 text-zinc-400"><span>ENVÍO ({shippingZone === 'managua' ? 'Managua' : 'Departamentos'})</span><span className="font-mono">C$ {currentShippingCost}</span></div>
+                            <div className="flex justify-between mb-2 text-zinc-400"><span>ENVÍO{shippingZone ? ` (${shippingZone === 'managua' ? 'Managua' : 'Departamentos'})` : ''}</span><span className="font-mono">{shippingZone ? `C$ ${currentShippingCost}` : 'Elige tu zona'}</span></div>
                             <div className="flex justify-between pt-3 border-t border-zinc-800 items-end mt-2">
                                 <span className="font-bebas text-lg text-white">TOTAL</span>
                                 <span className="font-mono font-bold text-2xl text-kuraRed leading-none">C$ {cartTotal}</span>
@@ -431,20 +439,21 @@ function CheckoutApp() {
                             className="w-full bg-black border border-zinc-800 p-3 text-white outline-none focus:border-kuraRed h-24 resize-none transition-colors rounded-xl"></textarea>
 
                         {/* Zona de envío */}
-                        <div>
-                            <p className="text-[10px] text-zinc-500 mb-2 font-bold uppercase tracking-widest">ZONA DE ENVÍO</p>
+                        <div ref={zoneRef}>
+                            <p className="text-[10px] text-zinc-500 mb-2 font-bold uppercase tracking-widest">ZONA DE ENVÍO *</p>
                             <div className="flex gap-2">
-                                <button type="button" onClick={() => setShippingZone('managua')} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'managua' ? 'bg-kuraRed text-black border-kuraRed' : 'bg-transparent text-zinc-500 border-zinc-800'}`}>
+                                <button type="button" aria-pressed={shippingZone === 'managua'} onClick={() => { setShippingZone('managua'); setZoneError(false); }} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'managua' ? 'bg-kuraRed text-black border-kuraRed' : zoneError ? 'bg-transparent text-zinc-300 border-kuraRed' : 'bg-transparent text-zinc-300 border-zinc-700'}`}>
                                     MANAGUA<br /><span className="font-mono font-normal">C$ 100</span>
                                 </button>
-                                <button type="button" onClick={() => setShippingZone('departamentos')} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'departamentos' ? 'bg-kuraRed text-black border-kuraRed' : 'bg-transparent text-zinc-500 border-zinc-800'}`}>
+                                <button type="button" aria-pressed={shippingZone === 'departamentos'} onClick={() => { setShippingZone('departamentos'); setZoneError(false); }} className={`flex-1 py-3 text-xs font-bold transition-all rounded-xl border-2 ${shippingZone === 'departamentos' ? 'bg-kuraRed text-black border-kuraRed' : zoneError ? 'bg-transparent text-zinc-300 border-kuraRed' : 'bg-transparent text-zinc-300 border-zinc-700'}`}>
                                     DEPTO.<br /><span className="font-mono font-normal">C$ 165</span>
                                 </button>
                             </div>
+                            {zoneError && <p role="alert" className="text-red-500 text-xs mt-2">Elige tu zona de envío para calcular el total.</p>}
                         </div>
 
                         <div className="md:hidden flex justify-between items-end pt-2">
-                            <span className="font-bebas text-lg leading-none">TOTAL CON ENVÍO</span>
+                            <span className="font-bebas text-lg leading-none">{shippingZone ? 'TOTAL CON ENVÍO' : 'TOTAL SIN ENVÍO'}</span>
                             <span className="font-mono font-bold text-2xl text-kuraRed leading-none">C$ {cartTotal}</span>
                         </div>
 
